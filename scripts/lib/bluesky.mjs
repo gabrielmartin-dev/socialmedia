@@ -4,7 +4,7 @@
 
 import { fetchJson } from './http.mjs';
 import { normalize } from './text.mjs';
-import { postToItem } from '../../public/bskypost.js';
+import { postToItem, isChatter } from '../../public/bskypost.js';
 
 // Post conversion (media, quotes, link segments) is shared with the browser.
 export { postToItem, textSegments, rkey } from '../../public/bskypost.js';
@@ -83,6 +83,7 @@ export async function authorPosts(client, account, limit = 30, { maxPages = 3, s
       }
       const item = postToItem(f.post);
       if (item.quote?.handle) onRepost?.({ handle: item.quote.handle, displayName: item.quote.name, avatar: item.quote.avatar });
+      if (isChatter(item)) continue; // « @x pourriez-vous me suivre en DM ? » : no information
       item.source.verified = account.verified || undefined;
       out.push(item);
     }

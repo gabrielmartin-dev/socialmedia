@@ -152,3 +152,26 @@ export function postToItem(post, sourceOverride) {
     },
   };
 }
+
+// « Bavardage » : a post that only addresses someone (« @x Bonjour, pourriez-vous me suivre
+// pour contact en DM ? Merci. ») carries no information. Left out of the collected data and
+// of the feeds (live accounts and already collected data alike). Thread replies under a post
+// do not go through this: they are part of the conversation the user opened.
+const LEADING_MENTIONS = /^(?:\s*@[\w.-]+[\s,:;]*)+/u;
+const CONTACT_REQUEST = new RegExp([
+  'me suivre', 'suivez[- ]moi', 'follow ?back', 'me follow',
+  '(?:en|par) (?:dm|mp|message priv[ée])', 'envoy(?:er|ez)[- ](?:moi )?un (?:dm|mp|message)',
+  '[ée]crivez[- ]moi', "m'[ée]crire", 'me contacter', 'vous contacter', 'prendre contact',
+  'ouvr(?:ir|ez) (?:vos|les) (?:dm|mp)',
+].join('|'), 'iu');
+const CHATTER_MAX = 200; // longer than this, a post starting with @someone usually says something
+
+export function isChatter(item) {
+  if (!item || item.platform !== 'bluesky' || item.kind === 'video') return false;
+  if (item.video || item.images?.length || item.image || item.external || item.quote) return false;
+  const text = String(item.text || '').trim();
+  if (!text) return false;
+  if (CONTACT_REQUEST.test(text) && text.length < 300) return true;
+  const lead = text.match(LEADING_MENTIONS);
+  return !!lead && text.slice(lead[0].length).trim().length < CHATTER_MAX;
+}
