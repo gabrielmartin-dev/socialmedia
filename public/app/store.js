@@ -7,6 +7,7 @@ import { addSaved, removeSaved, isSaved, sanitizeSaved } from '../saved.js';
 import { sanitizeSettings, SETTINGS_KEY } from '../settings.js';
 import { sanitizeVotes, VOTES_KEY } from '../votes.js';
 import { actions } from './actions.js';
+import { isChatter } from '../bskypost.js';
 
 // ---------- Storage (never throws) ----------
 export const store = {
@@ -113,7 +114,7 @@ export function isFollowed(source, { strict = false } = {}) {
   const suggested = source.suggested ?? state.accounts.get(source.id)?.suggested;
   return !suggested;
 }
-export const itemVisible = (item) => item.tag || isFollowed(item.source);
+export const itemVisible = (item) => (item.tag || isFollowed(item.source)) && !isChatter(item);
 
 export const topicMinScore = () => state.data?.topics?.topicMinScore ?? 1;
 
