@@ -399,7 +399,7 @@
       "name": "L’Obs",
       "paywall": "partial",
       "site": "https://www.nouvelobs.com",
-      "feed": "https://www.nouvelobs.com/rss.xml",
+      "feed": "https://www.nouvelobs.com/a-la-une/rss.xml",
       "suggested": true
     }
   ],
