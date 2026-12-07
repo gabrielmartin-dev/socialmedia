@@ -116,7 +116,7 @@ async function refreshSuggestions(known) {
   if (!found.length) toast(events.length ? 'Rien de nouveau cette fois : réessaie pour lire d’autres comptes' : 'Impossible de joindre Bluesky pour le moment');
 }
 
-// Sections of the tab: Abonnements (default), Suggestions, Enregistrés.
+// Sections of the tab: Abonnements (default), Suggestions (the signets have their own page).
 let tab = 'follows';
 
 export function showDiscoverTab(next) {
@@ -125,12 +125,12 @@ export function showDiscoverTab(next) {
 }
 
 export function renderTabs() {
-  const counts = { follows: followedAccounts().length, saved: state.saved.length };
+  const counts = { follows: followedAccounts().length };
   for (const btn of document.querySelectorAll('#discover-tabs [role=tab]')) {
     const on = btn.dataset.tab === tab;
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-selected', String(on));
-    const base = { follows: 'Abonnements', suggestions: 'Suggestions', saved: 'Enregistrés' }[btn.dataset.tab];
+    const base = { follows: 'Abonnements', suggestions: 'Suggestions' }[btn.dataset.tab];
     btn.textContent = counts[btn.dataset.tab] ? `${base} (${counts[btn.dataset.tab]})` : base;
   }
 }
@@ -145,7 +145,7 @@ function followedAccounts() {
 const emptyBlock = (text, button) => h('div', { class: 'disc-empty' }, text, button);
 const goTo = (label, target) => h('button', { class: 'empty-btn', type: 'button', text: label, onclick: () => showDiscoverTab(target) });
 
-/** Posts and articles already loaded (feeds, live accounts, saved) that match the query. */
+/** Posts and articles already loaded (feeds, live accounts, signets) that match the query. */
 function contentSection(q) {
   const loaded = ['actus', 'tech', 'videos'].flatMap((k) => entriesFor(k))
     .flatMap((e) => (e.kind === 'group' ? e.items : [e]))
@@ -169,13 +169,6 @@ export function renderDiscover() {
   $('#discover-tabs').hidden = q.length >= 2;
   if (q.length >= 2) return; // search results are rendered by the search handler
   renderTabs();
-
-  if (tab === 'saved') {
-    results.replaceChildren(...(state.saved.length
-      ? state.saved.map((item) => renderEntry(item))
-      : [emptyBlock('Rien d’enregistré pour le moment. Dans le menu ⋯ d’un post, « Enregistrer » le garde ici pour le lire plus tard, même quand il a disparu du fil.', goTo('Voir les abonnements', 'follows'))]));
-    return;
-  }
 
   if (tab === 'suggestions') {
     const suggestions = [...state.accounts.values()].filter((a) => !isFollowed(a));

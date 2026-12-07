@@ -54,6 +54,7 @@ function leave(frame) {
   document.body.classList.remove('profile-mode');
   state.view = null;
   if (frame.prev === 'profile') actions.resumeProfile();
+  else if (frame.prev === 'bookmarks') actions.resumeBookmarks();
   else switchView(frame.prev);
   window.scrollTo({ top: frame.scroll || 0 });
 }

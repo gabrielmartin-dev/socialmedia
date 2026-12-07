@@ -3,15 +3,15 @@
 
 import { lessSource, lessKeywords, applyMore, topicsOf, keywordsOf } from '../rank.js';
 import { leadItem } from '../saved.js';
+import { toggleBookmark } from './bookmarks.js';
 import { hasPaid, isPaid } from '../paywall.js';
 import { exactTime } from '../freshness.js';
 import { safeUrl } from '../url.js';
 import { $, toast } from './dom.js';
-import { state, isFollowed, isFeed, savePrefs, accountFromSource, isSavedItem, setSaved, markOpened, setHidePaid } from './store.js';
+import { state, isFollowed, isFeed, savePrefs, accountFromSource, isSavedItem, markOpened, setHidePaid } from './store.js';
 import { trapFocus } from './focus.js';
 import { setFollow } from './follow.js';
 import { takeOff, entriesOfSource, itemsMatching } from './remove.js';
-import { actions } from './actions.js';
 import { prefsChanged } from './retune.js';
 
 let sheetEntry = null;
@@ -34,8 +34,8 @@ export function openSheet(entry) {
   const kws = keywordsOf(entry);
 
   const saved = isSavedItem(leadItem(entry).id);
-  $('#sheet-save').querySelector('strong').textContent = saved ? 'Retirer des enregistrés' : 'Enregistrer';
-  $('#sheet-save-sub').textContent = saved ? '' : isGroup ? 'L’article principal, pour le lire plus tard' : 'Pour le lire plus tard';
+  $('#sheet-save').querySelector('strong').textContent = saved ? 'Retirer des signets' : 'Ajouter aux signets';
+  $('#sheet-save-sub').textContent = saved ? '' : isGroup ? 'L’article principal, pour le retrouver plus tard' : 'Pour le retrouver plus tard';
 
   $('#sheet-more-sub').textContent = [isGroup ? null : name, ...topics].filter(Boolean).join(' · ') || 'Ce type de contenu';
 
@@ -96,17 +96,7 @@ export function initSheet() {
     closeSheet();
   });
 
-  $('#sheet-save').addEventListener('click', onEntry((entry) => {
-    const item = leadItem(entry);
-    const was = isSavedItem(item.id);
-    if (!setSaved(item, !was)) { toast('Stockage du téléphone plein : impossible d’enregistrer'); return; }
-    // In the saved list, un-saving takes the card off the screen.
-    const restore = was && state.view === 'discover' ? takeOff([entry]) : null;
-    toast(was ? 'Retiré des enregistrés' : 'Enregistré', {
-      action: { label: 'Annuler', run: () => { setSaved(item, was); restore?.(); actions.afterSavedChange(); toast('Annulé'); } },
-    });
-    actions.afterSavedChange();
-  }));
+  $('#sheet-save').addEventListener('click', onEntry(toggleBookmark));
 
   $('#sheet-more').addEventListener('click', onEntry((entry) => {
     withUndo('C’est noté : plus de ça dans la suite du fil', () => applyMore(state.prefs, entry));

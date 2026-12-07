@@ -443,6 +443,16 @@ button.reel-author { text-align: left; }
 .spinner.small { display: inline-block; width: 20px; height: 20px; animation: spin .8s linear infinite; }
 .empty .open-site-btn { margin-top: 16px; }
 
+/* ---------- Signets ---------- */
+#view-bookmarks { padding-bottom: var(--tabbar-total); max-width: 600px; margin: 0 auto; }
+.bm-heading { display: flex; flex-direction: column; min-width: 0; }
+.bm-heading .thread-title { margin: 0; line-height: 24px; }
+.bm-count { color: var(--muted); font-size: 13px; line-height: 16px; }
+.bm-count:empty { display: none; }
+.bm-empty strong { font-size: 26px; line-height: 30px; margin-bottom: 10px; }
+.bm-empty { max-width: 380px; margin: 0 auto; }
+.bm-inline { display: inline-block; vertical-align: -3px; color: var(--accent); }
+
 /* ---------- Thread ---------- */
 #view-thread { padding-bottom: var(--tabbar-total); max-width: 600px; margin: 0 auto; }
 .thread-bar {
@@ -473,6 +483,14 @@ button.reel-author { text-align: left; }
 .reel-btn.vote { width: 46px; height: 46px; border-radius: 50%; color: #fff; }
 .reel-btn.vote[aria-pressed="true"] { color: #fff; background: var(--accent); }
 .reel-btn.vote[aria-pressed="true"]:last-child { background: #f4212e; }
+/* 🔖 signet, right of the 👍 / 👎 (same size), as on X */
+.card-acts { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; flex: none; margin-right: -6px; }
+.card-acts .votes { margin: 0; }
+.bm { width: 34px; height: 32px; border-radius: 16px; display: grid; place-items: center; color: var(--muted); flex: none; }
+.bm:active { background: rgba(29, 155, 240, .15); }
+.bm[aria-pressed="true"] { color: var(--accent); }
+.reel-btn.bm { width: 46px; height: 46px; border-radius: 50%; color: #fff; }
+.reel-btn.bm[aria-pressed="true"] { background: var(--accent); }
 .thread-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-left: -6px; padding: 0 8px; border-radius: 16px; color: var(--muted); font-size: 14px; }
 .thread-btn:active { background: rgba(29, 155, 240, .15); color: var(--accent); }
 .thread-btn { color: var(--accent); font-weight: 600; }
@@ -848,6 +866,10 @@ body.no-scroll { overflow: hidden; }
   body:has(#view-settings.active) .tab.active svg { color: inherit; }
   body:has(#view-settings.active) .side-link[data-action="settings"] { font-weight: 800; }
   body:has(#view-settings.active) .side-link[data-action="settings"] svg { color: var(--accent); }
+  body:has(#view-bookmarks.active) .tab.active { font-weight: 400; }
+  body:has(#view-bookmarks.active) .tab.active svg { color: inherit; }
+  body:has(#view-bookmarks.active) .side-link[data-action="saved"] { font-weight: 800; }
+  body:has(#view-bookmarks.active) .side-link[data-action="saved"] svg { color: var(--accent); }
   .tab:hover, .side-link:hover { background: var(--press); }
 
   /* Centred column, 600 px like the phone layout, between two borders. */

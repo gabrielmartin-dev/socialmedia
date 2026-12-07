@@ -27,7 +27,7 @@ test('backup: only this app’s keys, with the right shape, round-trip through p
   const { data, error } = parseBackup(JSON.stringify(backup));
   assert.equal(error, undefined);
   assert.deepEqual(data, backup.data);
-  assert.equal(backupSummary(data), '3 abonnements, 1 enregistré, 1 post masqué');
+  assert.equal(backupSummary(data), '3 abonnements, 1 signet, 1 post masqué');
 });
 
 test('parseBackup: refuses what is not a backup of this app', () => {

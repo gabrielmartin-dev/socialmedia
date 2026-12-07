@@ -24,7 +24,7 @@
       <div class="topbar-sub" id="topbar-sub"></div>
     </div>
     <div class="topbar-actions">
-    <button class="icon-btn" id="saved-btn" aria-label="Enregistrés">
+    <button class="icon-btn" id="saved-btn" aria-label="Signets" title="Signets">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Zm1 2v12.3l5-2.86 5 2.86V5H7Z"/></svg>
     </button>
     <button class="icon-btn" id="refresh" aria-label="Rafraîchir">
@@ -61,7 +61,6 @@
         <div class="subtabs" id="discover-tabs" role="tablist" aria-label="Sections">
           <button role="tab" data-tab="follows" id="dtab-follows">Abonnements</button>
           <button role="tab" data-tab="suggestions" id="dtab-suggestions">Suggestions</button>
-          <button role="tab" data-tab="saved" id="dtab-saved">Enregistrés</button>
         </div>
       </div>
       <div id="discover-results" role="tabpanel"></div>
@@ -73,6 +72,10 @@
 
     <section id="view-thread" class="view" aria-label="Fil de discussion">
       <div id="thread-root"></div>
+    </section>
+
+    <section id="view-bookmarks" class="view" aria-label="Signets">
+      <div id="bookmarks-root"></div>
     </section>
 
     <section id="view-settings" class="view" aria-label="Paramètres">
@@ -111,9 +114,9 @@
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.25 3.75a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm-8.5 6.5a8.5 8.5 0 1 1 15.18 5.26l4.98 4.98-1.41 1.42-4.98-4.99A8.5 8.5 0 0 1 1.75 10.25Z"/></svg>
       <span>Découvrir</span>
     </button>
-    <button class="side-link" type="button" data-action="saved" aria-label="Enregistrés">
+    <button class="side-link" type="button" data-action="saved" aria-label="Signets">
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Zm1 2v12.3l5-2.86 5 2.86V5H7Z"/></svg>
-      <span>Enregistrés</span>
+      <span>Signets</span>
     </button>
     <button class="side-link" type="button" data-action="settings" aria-label="Paramètres">
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-1.6-8h3.2l.5 2.6c.6.2 1.2.6 1.7 1l2.5-.9 1.6 2.8-2 1.7a7 7 0 0 1 0 2l2 1.7-1.6 2.8-2.5-.9c-.5.4-1.1.8-1.7 1l-.5 2.6h-3.2l-.5-2.6c-.6-.2-1.2-.6-1.7-1l-2.5.9-1.6-2.8 2-1.7a7 7 0 0 1 0-2l-2-1.7 1.6-2.8 2.5.9c.5-.4 1.1-.8 1.7-1l.5-2.6Zm1.7 2-.4 2.2-.6.2c-.8.3-1.4.6-2 1.1l-.5.4-2.1-.8-.6 1 1.7 1.5-.1.6a5 5 0 0 0 0 1.6l.1.6-1.7 1.5.6 1 2.1-.8.5.4c.6.5 1.2.8 2 1.1l.6.2.4 2.2h.1l.4-2.2.6-.2c.8-.3 1.4-.6 2-1.1l.5-.4 2.1.8.6-1-1.7-1.5.1-.6a5 5 0 0 0 0-1.6l-.1-.6 1.7-1.5-.6-1-2.1.8-.5-.4c-.6-.5-1.2-.8-2-1.1l-.6-.2-.4-2.2Z"/></svg>
@@ -138,7 +141,7 @@
     <div class="sheet-handle"></div>
     <button class="sheet-btn" id="sheet-save">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Zm1 2v12.3l5-2.86 5 2.86V5H7Z"/></svg>
-      <span><strong>Enregistrer</strong><small id="sheet-save-sub">Pour le lire plus tard</small></span>
+      <span><strong>Ajouter aux signets</strong><small id="sheet-save-sub">Pour le retrouver plus tard</small></span>
     </button>
     <button class="sheet-btn" id="sheet-more">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v4h4v2h-4v4h-2v-4H7v-2h4V7h2Z"/></svg>
