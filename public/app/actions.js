@@ -11,6 +11,7 @@ export const actions = {
   /** Back from a profile / thread opened on top of the other one: show it again as it was. */
   resumeProfile: unset('resumeProfile'),
   resumeThread: unset('resumeThread'),
+  resumeBookmarks: unset('resumeBookmarks'),
   /** Called after a follow / unfollow, to refresh the screens that show it. */
   afterFollow: () => {},
   /** Switch tab / refresh the feeds (used by the empty-state buttons). */

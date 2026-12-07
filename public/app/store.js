@@ -55,7 +55,7 @@ export const state = {
   muted: store.get('reelsMuted', false) === true, // sound on by default (only Vidéos; feed videos stay muted)
   // Paramètres: theme, text size, autoplay of the videos in the feeds (see ../settings.js).
   settings: sanitizeSettings(store.get(SETTINGS_KEY, null)),
-  // Bookmarks (« Enregistrés »): full items, most recent first.
+  // Signets (bookmarks, see bookmarks.js): full items, most recent first.
   saved: sanitizeSaved(store.get('saved', [])),
   // Articles opened in this browser (id → timestamp): their title is dimmed.
   opened: pruneOpened(store.get('opened', {})),

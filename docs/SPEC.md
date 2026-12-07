@@ -41,7 +41,7 @@ Barre d'onglets en bas, deux onglets :
 - **Filtres par sujet :** puces en haut d'Actus (Tout / Politique / Social) et de Tech (Tout / IA / Dev). Le filtre s'applique au fil et aux posts qui arrivent ensuite ; il n'est pas mémorisé après un rechargement.
 - **Heure exacte :** le temps relatif reste affiché, la date et l'heure exactes (« mercredi 11 novembre 2026 à 14:32 ») sont dans le menu ⋯ et au survol de l'heure.
 - **Carte groupée :** le bouton passe de « Voir les N articles » à « Masquer » une fois dépliée ; les noms des médias sont visibles sans déplier (« Mediapart · Politis · Blast +2 »).
-- **Menu ⋯ de chaque carte :** « Enregistrer », « Plus de ça », « Masquer ce post », « Moins de [source] », « Moins de [sujet] » (avec les mots-clés concernés), « Masquer les articles payants » (cartes payantes seulement), « Suivre / Ne plus suivre », « Ouvrir l'original », et la date et l'heure exactes de publication. Voir §4.4.
+- **Menu ⋯ de chaque carte :** « Ajouter aux signets », « Plus de ça », « Masquer ce post », « Moins de [source] », « Moins de [sujet] » (avec les mots-clés concernés), « Masquer les articles payants » (cartes payantes seulement), « Suivre / Ne plus suivre », « Ouvrir l'original », et la date et l'heure exactes de publication. Voir §4.4.
 - **Annuler :** chacune de ces actions affiche un toast avec « Annuler » (pendant 6 s), « Ne plus suivre » compris.
 
 ### 2.4 Feed Vidéos
@@ -63,11 +63,11 @@ Barre d'onglets en bas, deux onglets :
 - **Menu ⋯ d'un post :** « Suivre » ou « Ne plus suivre » le compte. Les cartes de ce compte disparaissent aussitôt du feed.
 - **Onglet 🔍 Découvrir :**
   - recherche de comptes, dans les sources et dans tout Bluesky via l'API publique ;
-  - recherche de contenus : titres, textes, auteurs et catégories des posts et articles déjà chargés (fils, comptes suivis depuis l'app, enregistrés), côté client, insensible à la casse et aux accents, tous les mots devant correspondre (30 résultats au plus) ;
+  - recherche de contenus : titres, textes, auteurs et catégories des posts et articles déjà chargés (fils, comptes suivis depuis l'app, signets), côté client, insensible à la casse et aux accents, tous les mots devant correspondre (30 résultats au plus) ;
   - suggestions par catégorie, venant des sources `suggested` de la config, que la collecte récupère sans les afficher tant qu'elles ne sont pas suivies. Dans chaque catégorie, les comptes actifs et pertinents passent d'abord (tri par affinité avec tes sujets × log2(1 + nombre de posts), « Moins de [sujet] » compris), les comptes sans post récent à la fin. Sous le nom : « 12 posts récents · surtout Social » ou « Aucun post récent » ;
   - **Repostés par tes abonnements** : en tête des suggestions, les comptes Bluesky que au moins 2 des comptes suivis par défaut ont reposté ou cité (12 au plus, hors comptes déjà dans la config) : « Reposté par Mathilde Panot, Manuel Bompard +2 ». La collecte les écrit à part dans `accounts.json` (`discovered`) ; « Suivre » passe par le même chemin que les comptes trouvés par la recherche ;
-  - trois sections : **Abonnements** (par défaut, avec un bouton pour ne plus suivre), **Suggestions** et **Enregistrés** ;
-  - **Enregistrés** : marque-pages locaux, pour lire plus tard (≠ un like : rien n'est envoyé nulle part). L'item complet est conservé, donc lisible même après sa sortie de la fenêtre de 72 h. 300 au plus, les plus récents d'abord. Accessible aussi par l'icône marque-page de la barre du haut.
+  - deux sections : **Abonnements** (par défaut, avec un bouton pour ne plus suivre) et **Suggestions** ;
+- **Signets** (comme sur X) : bouton signet à droite de 👍 / 👎 sur chaque post, article, carte groupée (son article principal) et vidéo (colonne de droite de Vidéos). Page « Signets » ouverte par l'icône signet de la barre du haut (menu de gauche sur ordinateur), avec retour, et Paramètres → « Mes signets ». Marque-pages locaux (≠ un like : rien n'est envoyé nulle part, le classement ne change pas). L'item complet est conservé, donc lisible même après sa sortie de la fenêtre de 72 h. 300 au plus, les plus récents d'abord. Retirer un signet sur la page enlève la carte, « Annuler » la remet.
 - **Poids local :** un abonnement dont le poids a été modifié par « Moins de ça » (ou « Plus de ça ») l'indique (« Réduit par « Moins de ça » »), avec un bouton **Rétablir** (annulable).
 - **Stockage :** les abonnements sont enregistrés sur le téléphone. Un compte Bluesky trouvé par la recherche est récupéré directement par l'app, sans passer par GitHub. Un choix « Suivre » ou « Ne plus suivre » fait dans l'app prime sur la config, même si un compte passe ensuite de suggestion à suivi par défaut (ou l'inverse).
 - **Cohérence :** le menu ⋯ d'un post, la page de profil et Découvrir donnent toujours le même état (« Suivre » / « Abonné ») ; un compte jamais suivi (réponse dans un fil, vidéo trouvée par hashtag) n'affiche jamais « Ne plus suivre ». « Ne plus suivre » retire aussi ses articles des cartes groupées, qui gardent ceux des autres médias. La pastille « Nouveaux posts ↑ » ne compte que ce que le fil affichera (comptes suivis, posts non masqués, payants exclus s'ils sont masqués).
@@ -194,7 +194,7 @@ Deux articles de médias différents sont regroupés quand :
 
 Les titres sont comparés avec les pluriels et familles de mots rapprochés (« grève » = « grèves », « manifestants » = « manifestation »), en gardant les nombres de deux chiffres et plus (« 49 », « 20 ans »). Quand un groupe de 3 articles ou plus s'est formé de proche en proche (A proche de B, B proche de C), l'article le plus proche de tous les autres sert de tête et ceux dont la similarité avec lui est sous `dedup.minLeadSimilarity` (0,2) sortent du groupe.
 
-La carte groupée met en tête un article gratuit avant un « parfois payant » avant un payant ; à égalité, celui qui a une image, puis le résumé le plus long. C'est aussi l'article enregistré.
+La carte groupée met en tête un article gratuit avant un « parfois payant » avant un payant ; à égalité, celui qui a une image, puis le résumé le plus long. C'est aussi l'article mis en signet.
 
 Le groupe prend le meilleur score de ses membres.
 

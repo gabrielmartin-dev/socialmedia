@@ -82,6 +82,7 @@ function closeProfile() {
   const prev = profile.prev;
   state.view = null;
   if (prev === 'thread') { actions.resumeThread(); window.scrollTo({ top: profile.prevScroll || 0 }); return; }
+  if (prev === 'bookmarks') { actions.resumeBookmarks(); window.scrollTo({ top: profile.prevScroll || 0 }); return; }
   switchView(prev);
   window.scrollTo({ top: profile.prevScroll || 0 });
 }

@@ -15,6 +15,7 @@ import { showDiscoverTab } from './discover.js';
 import { viewerPop } from './viewer.js';
 import { openInfoSheet, closeInfoSheet } from './infosheet.js';
 import { openInstallGuide } from './install.js';
+import { openBookmarks } from './bookmarks.js';
 
 const nav = { pages: [], prev: 'actus', scroll: 0, after: null };
 const DRAFT_KEY = 'feedbackDraft';
@@ -87,7 +88,7 @@ function close() {
   const after = nav.after;
   nav.after = null;
   if (after) { after(); return; }
-  switchView(['profile', 'thread', 'settings'].includes(nav.prev) || !nav.prev ? 'actus' : nav.prev);
+  switchView(['profile', 'thread', 'settings', 'bookmarks'].includes(nav.prev) || !nav.prev ? 'actus' : nav.prev);
   window.scrollTo({ top: nav.scroll || 0 });
 }
 
@@ -253,7 +254,7 @@ function renderMain() {
       ),
       section('Comptes',
         action('Mes abonnements', follows ? plural(follows, 'compte suivi en plus des sources de base', 'comptes suivis en plus des sources de base') : 'Les sources de base, et les comptes que tu suis', () => leaveThen(() => { showDiscoverTab('follows'); switchView('discover'); }), { chevron: true }),
-        action('Mes enregistrés', state.saved.length ? plural(state.saved.length, 'article', 'articles') : 'Aucun pour l’instant', () => leaveThen(() => { showDiscoverTab('saved'); switchView('discover'); }), { chevron: true }),
+        action('Mes signets', state.saved.length ? plural(state.saved.length, 'signet', 'signets') : 'Aucun pour l’instant', () => leaveThen(() => { switchView('actus'); openBookmarks(); }), { chevron: true }),
       ),
       section('Tes données',
         h('p', { class: 'set-note', text: 'Tout reste sur ce téléphone : rien n’est envoyé ailleurs, et personne d’autre n’y a accès. Une sauvegarde te permet de tout retrouver sur un autre téléphone.' }),

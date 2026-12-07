@@ -5,7 +5,7 @@ import { state, initStore } from './app/store.js';
 import { initFeeds, renderAllFeeds } from './app/feed.js';
 import { loadData, loadLive, applyData } from './app/live.js';
 import { initSheet, openSheet } from './app/sheet.js';
-import { initDiscover, renderDiscover, renderTabs, showDiscoverTab } from './app/discover.js';
+import { initDiscover, renderDiscover } from './app/discover.js';
 import { $ } from './app/dom.js';
 import { initProfile, openProfile, resumeProfile, renderProfileFollow } from './app/profile.js';
 import { initThread, openThread, resumeThread } from './app/thread.js';
@@ -21,13 +21,14 @@ import { initBars } from './app/bars.js';
 import { initViewport } from './app/viewport.js';
 import { initRestore, beginRestore, finishRestore } from './app/restore.js';
 import { initDesktop, renderSide } from './app/desktop.js';
+import { initBookmarks, resumeBookmarks } from './app/bookmarks.js';
 
 actions.openProfile = openProfile;
 actions.openSheet = openSheet;
 actions.openThread = openThread;
 actions.resumeProfile = resumeProfile;
 actions.resumeThread = resumeThread;
-actions.afterSavedChange = () => { if (state.view === 'discover') renderTabs(); };
+actions.resumeBookmarks = resumeBookmarks;
 actions.afterFollow = () => {
   if (state.view === 'discover') renderDiscover();
   if (state.view === 'profile') renderProfileFollow();
@@ -38,15 +39,13 @@ actions.switchView = switchView;
 actions.refresh = refresh;
 actions.afterLongAbsence = checkForNew;
 
-$('#saved-btn').addEventListener('click', () => {
-  showDiscoverTab('saved');
-  switchView('discover');
-});
-
 initStore();
 initFeeds();
 initSheet();
 initDiscover();
+// Before the profile and the thread: their popstate handlers must run after this one (a profile
+// or thread opened from the Signets page goes back to it).
+initBookmarks();
 initProfile();
 initThread();
 initReels();

@@ -75,7 +75,7 @@ export function backupSummary(data) {
   const follows = (data.follows?.followed?.length || 0) + Object.keys(data.follows?.live || {}).length;
   return [
     n(follows, 'abonnement', 'abonnements'),
-    n(data.saved?.length || 0, 'enregistré', 'enregistrés'),
+    n(data.saved?.length || 0, 'signet', 'signets'),
     n(data.hidden?.length || 0, 'post masqué', 'posts masqués'),
   ].filter(Boolean).join(', ') || 'tes réglages';
 }

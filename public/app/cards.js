@@ -9,6 +9,7 @@ import { formatTime } from './reelcontrols.js';
 import { state, isOpened, markOpened } from './store.js';
 import { actions } from './actions.js';
 import { voteButtons } from './votes.js';
+import { bookmarkButton } from './bookmarks.js';
 import { clampAspect, truncateText, domainOf } from './util.js';
 import { relativeTime, topicsOf } from '../rank.js';
 import { exactTime } from '../freshness.js';
@@ -366,13 +367,16 @@ function articleCard(item, votes) {
  * « ↗ Lire sur mediapart.fr · 🔒 Payant »: says that the card is a web article (it opens the
  * site, there is no thread to read here), and whether the site will ask for a subscription.
  */
+/** 👍 / 👎 and 🔖, at the right of the card's last row. */
+const cardActs = (entry) => h('span', { class: 'card-acts' }, voteButtons(entry), bookmarkButton(entry));
+
 function articleFoot(item, dom, votes) {
   const label = paywallLabel(item);
   return h('div', { class: 'card-foot' },
     h('a', { class: 'open-link', href: item.url, target: '_blank', rel: 'noopener' },
       svg(ICONS.open, 15), h('span', { text: `Lire sur ${dom || 'le site'}` })),
     label ? lockBadge(label) : null,
-    votes ? voteButtons(item) : null);
+    votes ? cardActs(item) : null);
 }
 
 /**
@@ -380,7 +384,7 @@ function articleFoot(item, dom, votes) {
  * (which opens a website). Opens the thread; the whole card does too, this is the keyboard path.
  */
 function threadButton(item, votes) {
-  const vb = votes ? voteButtons(item) : null;
+  const vb = votes ? cardActs(item) : null;
   if (item.platform !== 'bluesky' || !postUri(item.url)) return vb && h('div', { class: 'tweet-actions' }, vb);
   const n = item.stats?.replies || 0;
   return h('div', { class: 'tweet-actions' },
@@ -439,7 +443,7 @@ function groupCard(entry, votes) {
         const card = e.currentTarget.closest('.tweet');
         setGroupOpen(card, !card.classList.contains('open'));
       } }),
-      votes ? voteButtons(entry) : null),
+      votes ? cardActs(entry) : null),
   ]);
 }
 
