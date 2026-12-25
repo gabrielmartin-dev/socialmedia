@@ -1,0 +1,49 @@
+name: Relance régulière
+
+# GitHub ne lance les tâches planifiées que toutes les 4 à 7 h, malgré le cron de la collecte.
+# Ce workflow lance la collecte, puis se relance lui-même : la minuterie (« wait timer ») de
+# l'environnement « relance » le fait attendre entre deux tours, sans machine allumée.
+#
+# À régler une seule fois : Settings → Environments → relance → Wait timer (30 minutes).
+# Sans minuterie, la garde ci-dessous arrête tout : rien ne tourne en boucle.
+# Pour arrêter : désactiver ce workflow (Actions → Relance régulière → ⋯ → Disable workflow).
+on:
+  # Secours : relance la chaîne si elle s'est arrêtée (sans effet quand elle tourne).
+  schedule:
+    - cron: '13 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+# Un seul tour à la fois ; un tour demandé pendant qu'un autre attend prend la suite.
+concurrency:
+  group: relance
+  cancel-in-progress: false
+
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: relance
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: La minuterie a-t-elle attendu ?
+        id: garde
+        run: |
+          created=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          waited=$(( ($(date +%s) - $(date -d "$created" +%s)) / 60 ))
+          echo "Attente : $waited min"
+          if [ "$waited" -lt 10 ]; then
+            echo "::warning::Pas de minuterie sur l'environnement « relance » : arrêt. À régler dans Settings → Environments → relance → Wait timer."
+          else
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Lancer la collecte
+        if: steps.garde.outputs.ok
+        run: gh workflow run collect-and-deploy.yml --ref "$GITHUB_REF_NAME"
+      - name: Préparer le tour suivant
+        if: ${{ !cancelled() && steps.garde.outputs.ok }}
+        run: gh workflow run relance.yml --ref "$GITHUB_REF_NAME"

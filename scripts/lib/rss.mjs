@@ -181,11 +181,11 @@ export const COMMON_PATHS = ['/feed', '/feed/', '/rss', '/rss.xml', '/feed.xml',
  * from a previous run, then autodiscovery, then common paths. A cached URL that stops
  * working is dropped and the normal discovery takes over.
  */
-export async function fetchSourceFeed(source, { cache } = {}) {
+export async function fetchSourceFeed(source, { cache, httpCache } = {}) {
   const tried = [];
   const attempt = async (url, opts) => {
     tried.push(url);
-    const { text, url: finalUrl } = await fetchText(url, opts);
+    const { text, url: finalUrl } = await fetchText(url, { ...opts, httpCache });
     const parsed = parseFeed(text);
     if (!parsed.entries.some((e) => e.link && e.title)) throw new Error('Flux vide');
     return { ...parsed, feedUrl: finalUrl };

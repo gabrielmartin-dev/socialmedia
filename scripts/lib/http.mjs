@@ -15,9 +15,10 @@ export function backoffDelay(attempt, backoffMs, retryAfter) {
 /**
  * GET a text resource. Network errors, 429 and 5xx are retried with backoff
  * (`retries` extra attempts). Timeouts are not retried by default: a dead host would
- * otherwise cost 3x the timeout. Other 4xx fail immediately.
+ * otherwise cost 3x the timeout. Other 4xx fail immediately. With `httpCache` (httpcache.mjs),
+ * an answer that has not changed since the last run is not downloaded again.
  */
-export async function fetchText(url, { timeoutMs = 15000, headers = {}, retries = 2, backoffMs = 500, retryTimeouts = false, sleep = sleepMs } = {}) {
+export async function fetchText(url, { timeoutMs = 15000, headers = {}, retries = 2, backoffMs = 500, retryTimeouts = false, sleep = sleepMs, httpCache = null } = {}) {
   for (let attempt = 0; ; attempt++) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -26,15 +27,21 @@ export async function fetchText(url, { timeoutMs = 15000, headers = {}, retries 
       const res = await fetch(url, {
         signal: ctrl.signal,
         redirect: 'follow',
-        headers: { 'User-Agent': UA, 'Accept-Language': 'fr-FR,fr;q=0.9', ...headers },
+        headers: { 'User-Agent': UA, 'Accept-Language': 'fr-FR,fr;q=0.9', ...headers, ...httpCache?.headers(url) },
       });
+      if (res.status === 304) {
+        const kept = httpCache?.unchanged(url);
+        if (kept) return kept;
+      }
       if (!res.ok) {
         retryAfter = res.headers.get('retry-after');
         const err = new Error(`HTTP ${res.status} for ${url}`);
         err.retryable = RETRY_STATUS.has(res.status);
         throw err;
       }
-      return { text: await res.text(), url: res.url, contentType: res.headers.get('content-type') || '' };
+      const answer = { text: await res.text(), url: res.url, contentType: res.headers.get('content-type') || '' };
+      httpCache?.store(url, res, answer);
+      return answer;
     } catch (err) {
       const timedOut = err.name === 'AbortError';
       const error = timedOut ? new Error(`Timeout for ${url}`) : err;
