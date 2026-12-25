@@ -7,6 +7,7 @@ import { addSaved, removeSaved, isSaved, sanitizeSaved } from '../saved.js';
 import { sanitizeSettings, SETTINGS_KEY } from '../settings.js';
 import { sanitizeVotes, VOTES_KEY } from '../votes.js';
 import { sanitizeMuted, mutedTest, MUTED_KEY } from '../muted.js';
+import { sanitizeDossiers, DOSSIERS_KEY } from '../dossiers.js';
 import { actions } from './actions.js';
 import { isChatter } from '../bskypost.js';
 
@@ -62,6 +63,8 @@ export const state = {
   settings: sanitizeSettings(store.get(SETTINGS_KEY, null)),
   // « Mots masqués » (see ../muted.js).
   mutedWords: sanitizeMuted(store.get(MUTED_KEY, [])),
+  // « Affaires suivies » (see ../dossiers.js).
+  dossiers: sanitizeDossiers(store.get(DOSSIERS_KEY, [])),
   // Signets (bookmarks, see bookmarks.js): full items, most recent first.
   saved: sanitizeSaved(store.get('saved', [])),
   // Articles opened in this browser (id → timestamp): their title is dimmed.
@@ -88,6 +91,11 @@ export function markOpened(id) {
 export function saveFollows() {
   const f = state.follows;
   store.set('follows', { followed: [...f.followed], unfollowed: [...f.unfollowed], live: f.live });
+}
+
+export function setDossiers(list) {
+  state.dossiers = list;
+  store.set(DOSSIERS_KEY, list);
 }
 
 export function setHidePaid(on) {

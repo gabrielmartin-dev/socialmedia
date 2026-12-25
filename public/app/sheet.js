@@ -4,6 +4,7 @@
 import { lessSource, lessKeywords, applyMore, topicsOf, keywordsOf } from '../rank.js';
 import { leadItem } from '../saved.js';
 import { toggleBookmark } from './bookmarks.js';
+import { canFollowStory, followedStory, toggleStory } from './dossiers.js';
 import { hasPaid, isPaid } from '../paywall.js';
 import { exactTime } from '../freshness.js';
 import { safeUrl } from '../url.js';
@@ -40,6 +41,11 @@ export function openSheet(entry) {
 
   $('#sheet-share').hidden = !shareData(entry);
   $('#sheet-share-sub').textContent = navigator.share ? (isGroup ? 'L’article principal' : '') : 'Copier le lien';
+
+  $('#sheet-dossier').hidden = !canFollowStory(entry);
+  const story = canFollowStory(entry) && followedStory(entry);
+  $('#sheet-dossier').querySelector('strong').textContent = story ? 'Ne plus suivre cette affaire' : 'Suivre cette affaire';
+  $('#sheet-dossier-sub').textContent = story ? '' : 'Ses prochains articles seront réunis dans tes signets';
 
   $('#sheet-more-sub').textContent = [isGroup ? null : name, ...topics].filter(Boolean).join(' · ') || 'Ce type de contenu';
 
@@ -118,6 +124,8 @@ export function initSheet() {
     }
     try { await navigator.clipboard.writeText(data.url); toast('Lien copié'); } catch { toast('Impossible de copier le lien'); }
   }));
+
+  $('#sheet-dossier').addEventListener('click', onEntry(toggleStory));
 
   $('#sheet-more').addEventListener('click', onEntry((entry) => {
     withUndo('C’est noté : plus de ça dans la suite du fil', () => applyMore(state.prefs, entry));

@@ -476,6 +476,19 @@ button.reel-author { text-align: left; }
 .bm-heading .thread-title { margin: 0; line-height: 24px; }
 .bm-count { color: var(--muted); font-size: 13px; line-height: 16px; }
 .bm-count:empty { display: none; }
+#saved-btn { position: relative; }
+#saved-btn.has-new::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+/* « Affaires suivies »: list on the Signets page, page of a story */
+#dossier-list.set-section { padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.dossier-new { flex: none; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+#view-dossier { padding-bottom: var(--tabbar-total); max-width: 600px; margin: 0 auto; }
+.dossier-stop { margin-left: auto; }
+.dossier-head { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.dossier-head h2 { font-size: 20px; line-height: 1.25; font-weight: 800; margin: 0 0 6px; }
+.dossier-head p { color: var(--muted); font-size: 14px; margin: 0; }
+.dossier-day { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0; padding: 14px 16px 6px; }
+.dossier-fresh { box-shadow: inset 3px 0 0 var(--accent); }
 .bm-empty strong { font-size: 26px; line-height: 30px; margin-bottom: 10px; }
 .bm-empty { max-width: 380px; margin: 0 auto; }
 .bm-inline { display: inline-block; vertical-align: -3px; color: var(--accent); }

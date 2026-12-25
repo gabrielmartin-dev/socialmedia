@@ -22,6 +22,7 @@ import { initViewport } from './app/viewport.js';
 import { initRestore, beginRestore, finishRestore } from './app/restore.js';
 import { initDesktop, renderSide } from './app/desktop.js';
 import { initBookmarks, resumeBookmarks } from './app/bookmarks.js';
+import { initDossiers, collectDossiers, resumeDossier } from './app/dossiers.js';
 
 actions.openProfile = openProfile;
 actions.openSheet = openSheet;
@@ -29,6 +30,7 @@ actions.openThread = openThread;
 actions.resumeProfile = resumeProfile;
 actions.resumeThread = resumeThread;
 actions.resumeBookmarks = resumeBookmarks;
+actions.resumeDossier = resumeDossier;
 actions.afterFollow = () => {
   if (state.view === 'discover') renderDiscover();
   if (state.view === 'profile') renderProfileFollow();
@@ -43,11 +45,10 @@ initStore();
 initFeeds();
 initSheet();
 initDiscover();
-// Before the profile and the thread: their popstate handlers must run after this one (a profile
-// or thread opened from the Signets page goes back to it).
 initBookmarks();
 initProfile();
 initThread();
+initDossiers();
 initReels();
 initTabs();
 initRefresh();
@@ -91,6 +92,7 @@ await loadFirstData(offerNew);
 beginRestore();
 renderAllFeeds();
 finishRestore(switchView);
+collectDossiers();
 renderStatusBar();
 renderSide();
 loadLive(); // background: the collected data is already displayed
