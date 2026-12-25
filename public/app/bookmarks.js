@@ -11,6 +11,7 @@ import { deactivateReel } from './reels.js';
 import { switchView } from './tabs.js';
 import { takeOff } from './remove.js';
 import { claimPop } from './viewer.js';
+import { dossierList } from './dossiers.js';
 import { actions } from './actions.js';
 
 const ICON = {
@@ -90,6 +91,7 @@ function render() {
       h('div', { class: 'bm-heading' },
         h('h1', { class: 'thread-title', text: 'Signets' }),
         h('div', { class: 'bm-count', id: 'bm-count', text: countText() }))),
+    dossierList(),
     h('div', { class: 'bm-list', id: 'bm-list' }, state.saved.length ? state.saved.map((item) => renderEntry(item)) : empty),
   );
 }
@@ -128,7 +130,7 @@ function close() {
   document.body.classList.remove('profile-mode');
   state.view = null;
   // A profile, a thread or the settings below are left behind (as the settings page does).
-  switchView(['profile', 'thread', 'settings', 'bookmarks'].includes(page.prev) || !page.prev ? 'actus' : page.prev);
+  switchView(['profile', 'thread', 'settings', 'bookmarks', 'dossier'].includes(page.prev) || !page.prev ? 'actus' : page.prev);
   window.scrollTo({ top: page.scroll || 0 });
 }
 

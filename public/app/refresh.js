@@ -6,6 +6,7 @@ import { state, FEED_KEYS } from './store.js';
 import { loadData, loadLive } from './live.js';
 import { renderStatusBar, clearPending } from './fresh.js';
 import { renderAllFeeds } from './feed.js';
+import { collectDossiers } from './dossiers.js';
 import { buildReels } from './reels.js';
 
 let refreshing = false;
@@ -15,6 +16,7 @@ export function showLoaded() {
   window.scrollTo({ top: 0 });
   FEED_KEYS.forEach((k) => { state.feeds[k].scroll = 0; });
   renderAllFeeds();
+  collectDossiers();
   state.reels.built = false;
   if (state.view === 'videos') buildReels();
   renderStatusBar();

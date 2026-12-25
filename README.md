@@ -33,6 +33,8 @@ La roue ⚙ en haut à droite ouvre les **Paramètres** : thème (sombre, clair 
 
 **Partager** (menu ⋯) ouvre le partage du téléphone, ou copie le lien sur ordinateur.
 
+**Suivre cette affaire** (menu ⋯ d'un article ou d'un groupe) réunit ses articles sur une page, jour par jour, dans les Signets. L'app retient ses mots les plus distinctifs (`public/dossiers.js`) et ajoute les nouveaux articles à chaque ouverture ; ils restent sur le téléphone après avoir quitté le fil (60 par affaire, 20 affaires).
+
 **Envoyer un retour** (depuis les Paramètres) envoie le message à un formulaire [Formspree](https://formspree.io), qui le transfère par email. L'identifiant du formulaire est `FEEDBACK_FORM_ID` dans `public/settings.js`.
 
 ## Mise en ligne (une seule fois)

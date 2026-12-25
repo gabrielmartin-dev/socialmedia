@@ -7,12 +7,11 @@ import { avatar } from './media.js';
 import { renderEntry, linkify, stopAllInline } from './cards.js';
 import { followButton } from './discover.js';
 import { deactivateReel } from './reels.js';
-import { switchView } from './tabs.js';
 import { claimPop } from './viewer.js';
 import { paintVotes } from './votes.js';
 import { paintBookmarks } from './bookmarks.js';
 import { ensureSuggested } from './live.js';
-import { actions } from './actions.js';
+import { returnTo } from './actions.js';
 import { state, isFeed, accountFromSource } from './store.js';
 import { KIND_LABEL, domainOf } from './util.js';
 
@@ -100,9 +99,7 @@ function closeProfile() {
   document.body.classList.remove('profile-mode');
   const { prev, prevScroll } = frames.pop();
   state.view = null;
-  if (prev === 'thread') { actions.resumeThread(); window.scrollTo({ top: prevScroll || 0 }); return; }
-  if (prev === 'bookmarks') { actions.resumeBookmarks(); window.scrollTo({ top: prevScroll || 0 }); return; }
-  switchView(prev);
+  returnTo(prev);
   window.scrollTo({ top: prevScroll || 0 });
 }
 

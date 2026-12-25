@@ -91,7 +91,7 @@ function close() {
   const after = nav.after;
   nav.after = null;
   if (after) { after(); return; }
-  switchView(['profile', 'thread', 'settings', 'bookmarks'].includes(nav.prev) || !nav.prev ? 'actus' : nav.prev);
+  switchView(['profile', 'thread', 'settings', 'bookmarks', 'dossier'].includes(nav.prev) || !nav.prev ? 'actus' : nav.prev);
   window.scrollTo({ top: nav.scroll || 0 });
 }
 
@@ -232,7 +232,7 @@ function importData(file) {
 
 function confirmReset() {
   openInfoSheet('Tout effacer ?',
-    h('p', { class: 'info-lead', text: 'Tes abonnements, tes signets, tes votes, ton tri, les posts et mots masqués et ces réglages seront effacés de ce téléphone. Pense à exporter une sauvegarde avant si tu veux les garder.' }),
+    h('p', { class: 'info-lead', text: 'Tes abonnements, tes signets, tes votes, tes affaires suivies, ton tri, les posts et mots masqués et ces réglages seront effacés de ce téléphone. Pense à exporter une sauvegarde avant si tu veux les garder.' }),
     h('button', { class: 'info-action danger', type: 'button', text: 'Tout effacer', onclick: () => { closeInfoSheet(); writeAndReload({}, true); } }));
 }
 
@@ -265,7 +265,7 @@ function renderMain() {
       ),
       section('Tes données',
         h('p', { class: 'set-note', text: 'Tout reste sur ce téléphone : rien n’est envoyé ailleurs, et personne d’autre n’y a accès. Une sauvegarde te permet de tout retrouver sur un autre téléphone.' }),
-        action('Exporter une sauvegarde', 'Abonnements, signets, votes, tri et réglages, dans un fichier', exportData),
+        action('Exporter une sauvegarde', 'Abonnements, signets, affaires suivies, votes, tri et réglages, dans un fichier', exportData),
         action('Restaurer une sauvegarde', 'Depuis un fichier exporté avant', () => file.click()),
         file,
         action('Tout effacer', 'Remet l’app comme au premier jour', confirmReset, { danger: true }),

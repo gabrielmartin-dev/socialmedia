@@ -36,6 +36,7 @@ export const BACKUP_KEYS = {
   opened: isObj,
   votes: isObj,
   mutedWords: Array.isArray,
+  dossiers: Array.isArray,
   settings: isObj,
 };
 // Erased by « Tout effacer » on top of the backup keys (history of what was seen, last visit).
@@ -78,6 +79,7 @@ export function backupSummary(data) {
   return [
     n(follows, 'abonnement', 'abonnements'),
     n(data.saved?.length || 0, 'signet', 'signets'),
+    n(data.dossiers?.length || 0, 'affaire suivie', 'affaires suivies'),
     n(data.hidden?.length || 0, 'post masqué', 'posts masqués'),
     n(data.mutedWords?.length || 0, 'mot masqué', 'mots masqués'),
   ].filter(Boolean).join(', ') || 'tes réglages';

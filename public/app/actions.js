@@ -12,6 +12,7 @@ export const actions = {
   resumeProfile: unset('resumeProfile'),
   resumeThread: unset('resumeThread'),
   resumeBookmarks: unset('resumeBookmarks'),
+  resumeDossier: unset('resumeDossier'),
   /** Called after a follow / unfollow, to refresh the screens that show it. */
   afterFollow: () => {},
   /** Switch tab / refresh the feeds (used by the empty-state buttons). */
@@ -22,3 +23,9 @@ export const actions = {
   /** Called when the app comes back after a long absence. */
   afterLongAbsence: () => {},
 };
+
+/** Back to the view a page was opened from: another page, shown again as it was, or a tab. */
+export function returnTo(view) {
+  const resume = { profile: actions.resumeProfile, thread: actions.resumeThread, bookmarks: actions.resumeBookmarks, dossier: actions.resumeDossier }[view];
+  if (resume) resume(); else actions.switchView(view);
+}

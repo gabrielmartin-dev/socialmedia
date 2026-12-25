@@ -5,9 +5,8 @@ import { getThread } from '../bsky.js';
 import { $, h, svg, ICONS, playEnter } from './dom.js';
 import { renderEntry, stopAllInline } from './cards.js';
 import { deactivateReel } from './reels.js';
-import { switchView } from './tabs.js';
 import { claimPop } from './viewer.js';
-import { actions } from './actions.js';
+import { actions, returnTo } from './actions.js';
 import { state, isFeed } from './store.js';
 import { descendants, firstBatch, toggleLabel } from './threadtree.js';
 
@@ -53,9 +52,7 @@ export function resumeThread() {
 function leave(frame) {
   document.body.classList.remove('profile-mode');
   state.view = null;
-  if (frame.prev === 'profile') actions.resumeProfile();
-  else if (frame.prev === 'bookmarks') actions.resumeBookmarks();
-  else switchView(frame.prev);
+  returnTo(frame.prev);
   window.scrollTo({ top: frame.scroll || 0 });
 }
 
