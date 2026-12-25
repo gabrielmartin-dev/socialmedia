@@ -70,7 +70,7 @@ test('videos: at most N hashtag videos per account, followed channels untouched'
   assert.deepEqual(capTagVideos(items, 3, (i) => !!i.tag).map((i) => i.id), [1, 2, 3, 6, 7, 8, 9]);
 });
 
-import { compileTagVideos, tagVideoReason, looksEnglish } from '../scripts/lib/scope.mjs';
+import { compileTagVideos, tagVideoReason, looksEnglish, limitAggregators } from '../scripts/lib/scope.mjs';
 const tagCfg = compileTagVideos(topics.scope.tagVideos);
 
 test('hashtag videos: English « manifestation » (law of attraction) is dropped', () => {
@@ -87,4 +87,31 @@ test('hashtag videos: French protest videos stay, even with hashtags only', () =
     'Manifestation en cours au Mans ! #snes #fsu #lutte #greve',
   ]) assert.equal(tagVideoReason(tagVideo(t), tagCfg), null, t);
   assert.equal(looksEnglish('Les manifestants passent sous un drapeau. #protest'), false);
+});
+
+test('right: racism, LGBT+ rights and associations are kept in the generalist media', () => {
+  const lib = (title) => rightReason({ kind: 'article', title, source: { id: 'liberation' } }, right);
+  assert.equal(lib('Présidentielle 2027 : après l’attaque raciste de Lisieux, la gauche pointe les dangers de l’extrême droite'), null);
+  assert.equal(lib('«Je n’en peux plus de ces minorités» : trois associations portent plainte contre Cyril Hanouna'), null);
+  assert.match(lib('Lellouche dans les plans du RN, Philippe enterré par l’un de ses anciens ministres') || '', /RN/);
+  assert.match(lib('Bardella porte plainte contre un journaliste') || '', /bardella/);
+  assert.match(lib('Retailleau s’en prend à la gauche') || '', /retailleau/);
+});
+
+test('hashtag videos: French wanted, and a word on topic when nobody liked it', () => {
+  const v = (text, likes) => tagVideo(text, undefined, { tag: '#manifestation', stats: { likes } });
+  const reason = (item) => tagVideoReason(item, tagCfg, matchers);
+  assert.ok(reason(v('Does the lock screen earn bonus points? #rizz #manifestation', 3)));
+  assert.equal(reason(v('Meine Katze schläft wieder mal ganz ruhig #manifestation', 5)), 'pas en français');
+  assert.equal(reason(v('Mon chat dans le jardin #manifestation', 0)), 'aucun like ni mot-clé');
+  assert.equal(reason(v('Mon quartier ce matin, sur la place #manifestation', 4)), null);
+  assert.equal(reason(v('Les syndicats en tête du cortège #manifestation', 0)), null);
+});
+
+test('aggregators: a keyword needed, and a limited share of the feed', () => {
+  const at = (h) => new Date(Date.UTC(2026, 0, 1, h)).toISOString();
+  const it = (id, src, kw, h = 0, extra = {}) => ({ id, source: { id: src, ...extra }, keywords: kw ? [{ k: 'ia', w: kw, t: 'ia' }] : [], publishedAt: at(h) });
+  const media = Array.from({ length: 8 }, (_, i) => it(`m${i}`, 'next', 0));
+  const out = limitAggregators([...media, it('s', 'autre', 0, 0, { suggested: true }), it('h1', 'hn', 0), it('h2', 'hn', 1, 1), it('h3', 'hn', 3, 2), it('l1', 'lobsters', 1, 5)], { ids: new Set(['hn', 'lobsters']), share: 0.2 });
+  assert.deepEqual(out.map((i) => i.id).slice(8), ['s', 'h3', 'l1'], '2 of 10 shown; best score, then the most recent');
 });

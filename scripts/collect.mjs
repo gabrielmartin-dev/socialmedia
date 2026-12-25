@@ -21,7 +21,7 @@ import { checkRun } from './lib/health.mjs';
 import { packFeed } from '../public/pack.js';
 import { splitDocs } from './lib/suggested.mjs';
 import { topicsForClient } from './lib/client-config.mjs';
-import { compileScope, generalistOrigins, sourceMinScores, filterScope, compileRight, filterRight, isTagItem, compileTagVideos, tagVideoReason } from './lib/scope.mjs';
+import { compileScope, generalistOrigins, sourceMinScores, filterScope, compileRight, filterRight, isTagItem, compileTagVideos, tagVideoReason, limitAggregators } from './lib/scope.mjs';
 import { ResolutionCache, cachedResolve, DAY, HOUR } from './lib/cache.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -256,10 +256,11 @@ async function main() {
   const build = async (feed, fresh, maxAgeHours, topicMatchers, { articles = false } = {}) => {
     let all = freshAndUnique(archive.merge(feed, fresh, { maxAgeHours, origins }), maxAgeHours);
     if (feed === 'videos') {
-      const off = all.filter((i) => isTagItem(i) && tagVideoReason(i, tagVideos));
+      const reasonOf = (i) => tagVideoReason(i, tagVideos, topicMatchers);
+      const off = all.filter((i) => isTagItem(i) && reasonOf(i));
       if (off.length) {
         console.log(`Vidéos hashtag hors sujet : ${off.length} écartée(s), par exemple :`);
-        for (const i of off.slice(0, 10)) console.log(`  [${tagVideoReason(i, tagVideos)}] ${i.source?.name} · ${(i.text || '').replace(/\s+/g, ' ').slice(0, 90)}`);
+        for (const i of off.slice(0, 10)) console.log(`  [${reasonOf(i)}] ${i.source?.name} · ${(i.text || '').replace(/\s+/g, ' ').slice(0, 90)}`);
         all = all.filter((i) => !off.includes(i));
       }
       const n = all.length;
@@ -302,7 +303,11 @@ async function main() {
     return items.map((i) => annotate(publicItem(i), i._topics === 'tech' ? techMatchers : topicMatchers));
   };
   const actusItems = await build('actus', [...articles, ...bluesky.posts], settings.actusMaxAgeHours, matchers, { articles: true });
-  const techItems = await build('tech', [...techArticles, ...bluesky.tech], settings.techMaxAgeHours ?? 168, techMatchers, { articles: true });
+  const allTech = await build('tech', [...techArticles, ...bluesky.tech], settings.techMaxAgeHours ?? 168, techMatchers, { articles: true });
+  // Hacker News and Lobsters: only what carries a keyword, and a limited share of the feed.
+  const aggregators = new Set((sources.tech || []).filter((s) => s.aggregator).map((s) => s.id));
+  const techItems = limitAggregators(allTech, { ids: aggregators, share: settings.aggregatorShare });
+  if (techItems.length < allTech.length) console.log(`Agrégateurs tech : ${allTech.length - techItems.length} élément(s) sans mot-clé ou en trop écarté(s), ${techItems.filter((i) => aggregators.has(i.source?.id)).length} gardé(s)`);
   const videoItems = await build('videos', [...bluesky.videos, ...ytVideos, ...ttVideos], settings.videosMaxAgeHours, matchers);
   const relayed = [...actusItems, ...techItems].filter((i) => i.relayOf).length;
   console.log(`Archive : ${archive.loaded ? 'reprise du run précédent' : 'première collecte (aucune archive)'} · ${relayed} post(s) Bluesky relayant un article du même média`);

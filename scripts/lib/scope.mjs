@@ -192,14 +192,46 @@ export function looksEnglish(text) {
   return en >= 2 && en > fr;
 }
 
+/** False when a real sentence (hashtags, links and mentions left out) has no French word at all. */
+export function looksFrench(text) {
+  const words = normalize(String(text || '').replace(/https?:\/\/\S+|[#@]\S+/g, ' ')).split(/[^a-z]+/).filter((w) => w.length > 1);
+  return words.length < 4 || words.some((w) => FR.has(w));
+}
+
 export function compileTagVideos(cfg = {}) {
   return { blocked: (cfg.blockedWords || []).map((k) => ({ k: k.replace(/\*$/, ''), re: wordRe(k) })) };
 }
 
-/** Why a hashtag video is off topic (« mot-clé lawofattraction », « en anglais »), or null. */
-export function tagVideoReason(item, cfg) {
-  const text = normalize([item.title, item.text].filter(Boolean).join('\n')).replace(/#/g, ' ');
+/**
+ * Why a hashtag video is off topic (« mot-clé lawofattraction », « en anglais »), or null.
+ * With the Actus `matchers`, a video nobody liked must also say something about a topic
+ * besides the hashtag that found it.
+ */
+export function tagVideoReason(item, cfg, matchers = null) {
+  const raw = [item.title, item.text].filter(Boolean).join('\n');
+  const text = normalize(raw).replace(/#/g, ' ');
   for (const b of cfg.blocked) if (b.re.test(text)) return `mot-clé ${b.k}`;
-  if (looksEnglish([item.title, item.text].filter(Boolean).join('\n'))) return 'en anglais';
+  if (looksEnglish(raw)) return 'en anglais';
+  if (!looksFrench(raw)) return 'pas en français';
+  if (matchers && !item.stats?.likes) {
+    const tag = String(item.tag || '').replace(/^#/, '');
+    const rest = tag ? raw.replace(new RegExp(`#${escapeRegex(tag)}(?![\\p{L}\\p{N}_])`, 'giu'), ' ') : raw;
+    if (!matchKeywords(rest, matchers).length) return 'aucun like ni mot-clé';
+  }
   return null;
+}
+
+// ---------- Link aggregators ----------
+// Hacker News and Lobsters publish far more than the outlets picked one by one: marked
+// `aggregator` in config/sources.json, they only keep what carries a keyword, and together no
+// more than `share` of the feed (the best scored, then the most recent).
+
+export function limitAggregators(items, { ids, share = 0.2 }) {
+  const isAgg = (i) => ids.has(i.source?.id);
+  const score = (i) => (i.keywords || []).reduce((s, k) => s + k.w, 0);
+  const others = items.filter((i) => !isAgg(i) && !i.source?.suggested).length;
+  const onTopic = items.filter((i) => isAgg(i) && i.keywords?.length);
+  const max = Math.floor((share / (1 - share)) * others);
+  const kept = new Set(onTopic.sort((a, b) => score(b) - score(a) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, max));
+  return items.filter((i) => !isAgg(i) || kept.has(i));
 }

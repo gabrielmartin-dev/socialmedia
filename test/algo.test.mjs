@@ -224,6 +224,28 @@ test('a chain A~B~C~D does not drag the ends together', () => {
   assert.equal(close[0].items.length, 3);
 });
 
+test('an article let go of a group joins its twin, or makes a group with the others let go', () => {
+  // Real titles of 2026-12-25 (dates of the presidential election).
+  const titles = {
+    libe: 'Présidentielle 2027 : l’élection avancée d’une semaine, Raphaël Glucksmann «prend acte», Jean-Luc Mélenchon dénonce une manœuvre',
+    obs: 'Présidentielle 2027 : l’élection finalement avancée d’une semaine',
+    courrier: 'Les dates de l’élection présidentielle 2027 avancées d’une semaine',
+    lcp: 'Présidentielle 2027: les dates de l\'élection avancées aux 11 et 25 avril, annonce l\'Élysée',
+    huma: 'Présidentielle 2027 : tout comprendre aux nouvelles dates de l’élection fixées aux 11 et 25 avril',
+    monde: 'Présidentielle 2027 : le premier tour de l’élection avancé au 11 avril et le second tour au 25 avril',
+    mediapart: 'Le premier tour de la présidentielle avancé au 11 avril, le second tour au 25 avril, annonce l’Élysée',
+  };
+  const groups = groupDuplicates(Object.entries(titles).map(([id, t]) => mkArt(id, id, t)), cfg.dedup);
+  const of = (id) => groups.find((e) => e.kind === 'group' && e.items.some((i) => i.id === id));
+  assert.ok(of('mediapart') && of('mediapart') === of('monde'), 'Mediapart is with Le Monde');
+  // A chain whose far end is a pair: the pair stays together.
+  const w = 'pomme poire prune cerise mangue citron orange raisin melon fraise kiwi figue'.split(' ');
+  const t = (...n) => n.map((i) => w[i]).join(' ');
+  const parts = groupDuplicates([mkArt('a', 's1', t(0, 1, 2, 3)), mkArt('a2', 's2', t(0, 1, 2, 3)), mkArt('b', 's3', t(2, 3, 4, 5)), mkArt('c', 's4', t(4, 5, 6, 7)), mkArt('d', 's5', t(6, 7, 8, 9)), mkArt('d2', 's6', t(6, 7, 8, 10))], { similarity: 0.3, windowHours: 24, minLeadSimilarity: 0.2 });
+  assert.ok(parts.every((e) => e.kind === 'group'), 'nobody left alone');
+  assert.equal(parts.flatMap((e) => e.items).length, 6);
+});
+
 test('lead of a group card: free before sometimes-paid before paid, then image, then summary', () => {
   const paid = mkArt('p', 'mp', 'Payant', 1, { image: 'https://x/i.jpg', source: { id: 'mp', paywall: true } });
   const free = mkArt('f', 'sf', 'Gratuit', 1, { source: { id: 'sf' } });

@@ -13,6 +13,22 @@ export function annotate(item, matchers) {
   return item;
 }
 
+/** Two titles this close tell the same story, whatever the rest of their group says. */
+const TWIN_SIMILARITY = 0.5;
+
+/** Connected parts of `list`, where `linked(a, b)` says whether two elements hold together. */
+function components(list, linked) {
+  const left = new Set(list);
+  const out = [];
+  for (const first of list) {
+    if (!left.delete(first)) continue;
+    const part = [first];
+    for (const x of part) for (const y of [...left]) if (linked(x, y)) { left.delete(y); part.push(y); }
+    out.push(part);
+  }
+  return out;
+}
+
 /**
  * Group articles from different sources covering the same story.
  * Returns an array of entries: plain items, or { kind: 'group', id, items }.
@@ -51,18 +67,22 @@ export function groupDuplicates(items, { similarity = 0.34, windowHours = 12, mi
   }
 
   const index = new Map(items.map((it, i) => [it, i]));
+  const sim = (a, b) => jaccard(toks[index.get(a)], toks[index.get(b)]);
   const entries = [];
-  for (let members of [...buckets.values()]) {
+  const queue = [...buckets.values()];
+  while (queue.length) {
+    let members = queue.shift();
     // A chain A~B, B~C can bring together A and C that share nothing: keep the article closest
-    // to all the others as the lead, and let go of those too far from it.
+    // to all the others as the lead, and let go of those too far from it. One that says almost
+    // the same as a kept article stays; the others are grouped again among themselves.
     if (members.length >= 3 && minLeadSimilarity > 0) {
-      const sim = (a, b) => jaccard(toks[index.get(a)], toks[index.get(b)]);
       const lead = members.reduce((best, m) => {
         const avg = members.reduce((s, o) => (o === m ? s : s + sim(m, o)), 0) / (members.length - 1);
         return !best || avg > best.avg ? { m, avg } : best;
       }, null).m;
-      const kept = members.filter((m) => m === lead || sim(lead, m) >= minLeadSimilarity);
-      for (const m of members) if (!kept.includes(m)) entries.push(m);
+      const near = members.filter((m) => m === lead || sim(lead, m) >= minLeadSimilarity);
+      const kept = members.filter((m) => near.includes(m) || near.some((k) => sim(k, m) >= TWIN_SIMILARITY));
+      queue.push(...components(members.filter((m) => !kept.includes(m)), (x, y) => x.source.id !== y.source.id && sim(x, y) >= similarity));
       members = kept;
     }
     if (members.length === 1) { entries.push(members[0]); continue; }
