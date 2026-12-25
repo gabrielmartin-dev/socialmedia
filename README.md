@@ -68,7 +68,7 @@ TikTok passe par [RSSHub](https://docs.rsshub.app/). L'instance publique `rsshub
 
 ```bash
 npm install
-npm test            # tests unitaires
+npm test            # tests ; ceux qui pilotent la vraie app demandent Playwright et `npm run sample` (toujours lancés sur les PR)
 npm run collect     # collecte réelle → public/data/*.json
 npm run sample      # ou : données fictives pour tester l'interface hors ligne
 npm run dev         # http://localhost:8080

@@ -156,6 +156,7 @@ export function renderFooter(key) {
       text: 'Réinitialiser mes préférences « moins de ça »',
       onclick: () => {
         state.prefs = emptyPrefs();
+        state.votes = {};
         state.hidden.clear();
         seenTracker.reset();
         savePrefs();

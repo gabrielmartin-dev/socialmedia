@@ -29,6 +29,11 @@ function paint(id) {
   }
 }
 
+/** Every pair of buttons in the page follows the stored votes (a page shown again, votes reset). */
+export function paintVotes() {
+  for (const id of new Set([...document.querySelectorAll('.votes[data-id]')].map((b) => b.dataset.id))) paint(id);
+}
+
 function vote(entry, v) {
   const next = voteOf(entry.id) === v ? 0 : v;
   setVote(state, entry, next);

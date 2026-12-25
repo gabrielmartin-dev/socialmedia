@@ -20,6 +20,18 @@ export function viewerPop(event) {
   return result;
 }
 
+let claimed = null;
+/**
+ * One « back » closes one page. Every page has its own popstate handler and closing one shows
+ * the page below, whose handler would then see itself as the current page and close too: the
+ * first handler to claim the event is the only one to act on it, whatever their order.
+ */
+export function claimPop(event) {
+  if (viewerPop(event) || claimed === event) return false;
+  claimed = event;
+  return true;
+}
+
 export function openViewer(gallery, index = 0, url = null) {
   closeViewer(false);
   const track = h('div', { class: 'viewer-track' }, gallery.map((g) =>

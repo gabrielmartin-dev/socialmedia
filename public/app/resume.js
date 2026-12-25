@@ -2,6 +2,8 @@
 // swipe, a profile or thread opened from the reel, another tab, or the next launch).
 // Stored on the phone only: { id: [seconds, duration, savedAt] }, the most recent kept.
 
+import { store } from './store.js';
+
 const KEY = 'videoPos';
 export const MAX_POSITIONS = 100;
 /** Below this, the video starts over. */
@@ -25,10 +27,7 @@ export function prunePositions(map, max = MAX_POSITIONS) {
 
 let cache = null;
 function load() {
-  if (!cache) {
-    try { cache = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { cache = {}; }
-  }
-  return cache;
+  return (cache ??= store.get(KEY, {}));
 }
 
 /** Saved position of a video, in seconds (0 = from the start). */
@@ -45,5 +44,5 @@ export function savePosition(id, seconds, duration) {
   else if (map[id]) delete map[id];
   else return;
   cache = prunePositions(map);
-  try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch { /* private mode etc. */ }
+  store.set(KEY, cache);
 }

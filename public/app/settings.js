@@ -7,12 +7,12 @@ import {
   FEEDBACK_ENDPOINT, FEEDBACK_KINDS, FEEDBACK_MAX, feedbackPayload, deviceLabel,
 } from '../settings.js';
 import { $, h, svg, ICONS, toast, playEnter } from './dom.js';
-import { state, store, isFeed, FEED_KEYS, saveSettings, savePrefs, setHidePaid } from './store.js';
+import { state, store, freezeStore, isFeed, FEED_KEYS, saveSettings, savePrefs, setHidePaid } from './store.js';
 import { stopAllInline } from './cards.js';
 import { deactivateReel } from './reels.js';
 import { switchView } from './tabs.js';
 import { showDiscoverTab } from './discover.js';
-import { viewerPop } from './viewer.js';
+import { claimPop } from './viewer.js';
 import { openInfoSheet, closeInfoSheet } from './infosheet.js';
 import { openInstallGuide } from './install.js';
 import { openBookmarks } from './bookmarks.js';
@@ -168,13 +168,15 @@ function prefsSummary() {
 }
 
 function resetPrefs() {
-  const before = structuredClone(state.prefs);
+  // The votes go with the weights they changed: taking one back later would divide a weight already at 1.
+  const before = { prefs: structuredClone(state.prefs), votes: state.votes };
+  state.votes = {};
   state.prefs.sources = {};
   state.prefs.keywords = {};
   savePrefs();
   feedsChanged();
   show('main');
-  toast('Ton tri est revenu à zéro', { action: { label: 'Annuler', run: () => { state.prefs = before; savePrefs(); feedsChanged(); if (state.view === 'settings') show('main'); toast('Annulé'); } } });
+  toast('Ton tri est revenu à zéro', { action: { label: 'Annuler', run: () => { state.prefs = before.prefs; state.votes = before.votes; savePrefs(); feedsChanged(); if (state.view === 'settings') show('main'); toast('Annulé'); } } });
 }
 
 function showHidden() {
@@ -207,6 +209,7 @@ function writeAndReload(data, removeOthers) {
     toast('Le téléphone a refusé d’enregistrer les données');
     return;
   }
+  freezeStore();
   location.reload();
 }
 
@@ -226,7 +229,7 @@ function importData(file) {
 
 function confirmReset() {
   openInfoSheet('Tout effacer ?',
-    h('p', { class: 'info-lead', text: 'Tes abonnements, tes enregistrés, ton tri, les posts masqués et ces réglages seront effacés de ce téléphone. Pense à exporter une sauvegarde avant si tu veux les garder.' }),
+    h('p', { class: 'info-lead', text: 'Tes abonnements, tes signets, tes votes, ton tri, les posts masqués et ces réglages seront effacés de ce téléphone. Pense à exporter une sauvegarde avant si tu veux les garder.' }),
     h('button', { class: 'info-action danger', type: 'button', text: 'Tout effacer', onclick: () => { closeInfoSheet(); writeAndReload({}, true); } }));
 }
 
@@ -258,7 +261,7 @@ function renderMain() {
       ),
       section('Tes données',
         h('p', { class: 'set-note', text: 'Tout reste sur ce téléphone : rien n’est envoyé ailleurs, et personne d’autre n’y a accès. Une sauvegarde te permet de tout retrouver sur un autre téléphone.' }),
-        action('Exporter une sauvegarde', 'Abonnements, enregistrés, tri et réglages, dans un fichier', exportData),
+        action('Exporter une sauvegarde', 'Abonnements, signets, votes, tri et réglages, dans un fichier', exportData),
         action('Restaurer une sauvegarde', 'Depuis un fichier exporté avant', () => file.click()),
         file,
         action('Tout effacer', 'Remet l’app comme au premier jour', confirmReset, { danger: true }),
@@ -352,8 +355,7 @@ export function initSettings() {
   matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyDisplay);
   $('#settings-btn').addEventListener('click', openSettings);
   window.addEventListener('popstate', (e) => {
-    if (viewerPop(e)) return;
-    if (state.view === 'settings') onBack();
+    if (state.view === 'settings' && claimPop(e)) onBack();
   });
   // Leaving through the tab bar abandons the settings pages.
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { nav.pages = []; }));

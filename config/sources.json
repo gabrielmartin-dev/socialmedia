@@ -777,9 +777,6 @@
         "name": "David Dufresne"
       },
       {
-        "name": "Rémy Buisine"
-      },
-      {
         "name": "Clément Lanot"
       },
       {
@@ -829,9 +826,6 @@
       },
       {
         "name": "Fabrice Arfi"
-      },
-      {
-        "name": "Aude Lancelin"
       },
       {
         "name": "Daniel Schneidermann"
@@ -945,10 +939,6 @@
         "suggested": true
       },
       {
-        "name": "Taha Bouhafs",
-        "suggested": true
-      },
-      {
         "name": "Nicolas Framont",
         "suggested": true
       },
@@ -986,11 +976,6 @@
       },
       {
         "name": "Ethan Mollick",
-        "feed": "tech",
-        "suggested": true
-      },
-      {
-        "name": "Hugging Face", "sameAs": "huggingface",
         "feed": "tech",
         "suggested": true
       },

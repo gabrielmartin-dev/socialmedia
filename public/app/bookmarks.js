@@ -10,7 +10,7 @@ import { renderEntry, stopAllInline } from './cards.js';
 import { deactivateReel } from './reels.js';
 import { switchView } from './tabs.js';
 import { takeOff } from './remove.js';
-import { viewerPop } from './viewer.js';
+import { claimPop } from './viewer.js';
 import { actions } from './actions.js';
 
 const ICON = {
@@ -145,8 +145,7 @@ export { afterChange as afterBookmarkChange };
 export function initBookmarks() {
   $('#saved-btn').addEventListener('click', openBookmarks);
   window.addEventListener('popstate', (e) => {
-    if (viewerPop(e)) return;
-    if (state.view === 'bookmarks') close();
+    if (state.view === 'bookmarks' && claimPop(e)) close();
   });
   // Leaving through the tab bar abandons the page.
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { page.open = false; }));

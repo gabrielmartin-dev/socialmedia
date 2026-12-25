@@ -242,11 +242,11 @@ export function initDiscover() {
   });
   $('#discover-search').addEventListener('input', () => {
     clearTimeout(searchTimer);
+    const seq = ++searchSeq; // whatever is typed next, the answers still on their way are dropped
     const q = $('#discover-search').value.trim();
     $('#discover-tabs').hidden = q.length >= 2;
     if (q.length < 2) { renderDiscover(); return; }
     searchTimer = setTimeout(async () => {
-      const seq = ++searchSeq;
       const results = $('#discover-results');
       const ql = normalize(q);
       const local = [...state.accounts.values()].filter((a) => normalize(`${a.name} ${a.handle}`).includes(ql));

@@ -8,12 +8,19 @@ import { renderEntry, linkify, stopAllInline } from './cards.js';
 import { followButton } from './discover.js';
 import { deactivateReel } from './reels.js';
 import { switchView } from './tabs.js';
-import { viewerPop } from './viewer.js';
+import { claimPop } from './viewer.js';
+import { paintVotes } from './votes.js';
+import { paintBookmarks } from './bookmarks.js';
 import { actions } from './actions.js';
 import { state, isFeed, accountFromSource } from './store.js';
 import { KIND_LABEL, domainOf } from './util.js';
 
-const profile = { account: null, prev: 'actus', prevScroll: 0, seq: 0 };
+// One frame per opened profile, oldest first (profile → thread → another profile…): Back shows the
+// previous one again, with the posts it had loaded. `nodes` holds its page while another covers it.
+const frames = [];
+const top = () => frames[frames.length - 1];
+/** False once the profile was closed, or its frame reused for another account. */
+const current = (frame, seq) => frames.includes(frame) && frame.seq === seq;
 
 const PAGE_SIZE = 30;
 const MAX_POSTS = 300; // the page is a plain list: stop before it gets too heavy
@@ -50,14 +57,15 @@ export function openProfile(src) {
   if (!src?.id) return;
   const account = { ...accountFromSource(src), ...(state.accounts.get(src.id) || {}) };
   if (state.view !== 'profile') {
-    profile.prev = state.view;
-    profile.prevScroll = window.scrollY;
+    const below = top();
+    if (below) below.nodes = [...$('#profile-root').childNodes];
+    frames.push({ account, prev: state.view, prevScroll: window.scrollY, seq: 0, nodes: null });
     if (isFeed(state.view)) state.feeds[state.view].scroll = window.scrollY;
     history.pushState({ profile: src.id }, '');
   } else {
     history.replaceState({ profile: src.id }, '');
+    top().account = account;
   }
-  profile.account = account;
   deactivateReel();
   stopAllInline();
   state.view = 'profile';
@@ -71,6 +79,16 @@ export function openProfile(src) {
 
 /** Show the profile again, as it was (back from a thread opened on top of it). */
 export function resumeProfile() {
+  const frame = top();
+  if (!frame) return;
+  if (frame.nodes) {
+    $('#profile-root').replaceChildren(...frame.nodes);
+    frame.nodes = null;
+    // Follows, votes and bookmarks may have changed on the pages opened above it.
+    renderProfileFollow();
+    paintVotes();
+    paintBookmarks();
+  }
   state.view = 'profile';
   document.body.classList.add('profile-mode');
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-profile'));
@@ -79,22 +97,23 @@ export function resumeProfile() {
 function closeProfile() {
   if (state.view !== 'profile') return;
   document.body.classList.remove('profile-mode');
-  const prev = profile.prev;
+  const { prev, prevScroll } = frames.pop();
   state.view = null;
-  if (prev === 'thread') { actions.resumeThread(); window.scrollTo({ top: profile.prevScroll || 0 }); return; }
-  if (prev === 'bookmarks') { actions.resumeBookmarks(); window.scrollTo({ top: profile.prevScroll || 0 }); return; }
+  if (prev === 'thread') { actions.resumeThread(); window.scrollTo({ top: prevScroll || 0 }); return; }
+  if (prev === 'bookmarks') { actions.resumeBookmarks(); window.scrollTo({ top: prevScroll || 0 }); return; }
   switchView(prev);
-  window.scrollTo({ top: profile.prevScroll || 0 });
+  window.scrollTo({ top: prevScroll || 0 });
 }
 
 export function renderProfileFollow() {
   const slot = $('#profile-follow');
-  if (slot && profile.account) slot.replaceChildren(followButton(profile.account));
+  if (slot && top()) slot.replaceChildren(followButton(top().account));
 }
 
 async function renderProfile() {
-  const a = profile.account;
-  const seq = ++profile.seq;
+  const frame = top();
+  const a = frame.account;
+  const seq = ++frame.seq;
   const isBsky = a.id.startsWith('bsky:');
   const handle = isBsky ? a.id.slice(5) : '';
   const site = a.url ? domainOf(a.url) : '';
@@ -143,7 +162,7 @@ async function renderProfile() {
   if (isBsky) {
     try {
       const [p, first] = await Promise.all([getProfile(handle), authorPage(handle, { limit: PAGE_SIZE })]);
-      if (seq !== profile.seq) return;
+      if (!current(frame, seq)) return;
       const posts = first.items;
       const bannerUrl = safeUrl(p.banner, location.href);
       if (bannerUrl) banner.style.backgroundImage = `url("${bannerUrl.replace(/"/g, '%22')}")`;
@@ -152,7 +171,7 @@ async function renderProfile() {
       const suggested = state.accounts.get(a.id)?.suggested;
       const withSource = (i) => ({ ...i, source: { ...i.source, suggested } });
       showPosts(posts.map(withSource));
-      paginate({ handle, seq, list, tail, cursor: first.cursor, known, withSource });
+      paginate({ handle, isCurrent: () => current(frame, seq), list, tail, cursor: first.cursor, known, withSource });
     } catch { /* keep collected posts */ }
   }
 }
@@ -161,21 +180,21 @@ async function renderProfile() {
  * Older posts, page after page, with the API's `cursor`: the next page loads when the end of
  * the list nears the screen. Stops at the end of the timeline (or MAX_POSTS).
  */
-function paginate({ handle, seq, list, tail, cursor, known, withSource }) {
+function paginate({ handle, isCurrent, list, tail, cursor, known, withSource }) {
   let loading = false;
   let observer = null;
   const finish = (text) => { observer?.disconnect(); tail.replaceChildren(h('div', { class: 'profile-end', text })); };
   if (!cursor) { finish('Fin des posts'); return; }
 
   const more = async () => {
-    if (loading || seq !== profile.seq) return;
+    if (loading || !isCurrent()) return;
     loading = true;
     tail.replaceChildren(h('span', { class: 'spinner small' }));
     try {
       // Replies and reposts are left out, so a page can be empty: keep going until something shows up.
       for (let tries = 0; tries < 5 && cursor; tries++) {
         const page = await authorPage(handle, { limit: PAGE_SIZE, cursor });
-        if (seq !== profile.seq) return;
+        if (!isCurrent()) return;
         cursor = page.cursor;
         const fresh = page.items.filter((i) => !known.has(i.id));
         fresh.forEach((i) => known.add(i.id));
@@ -201,7 +220,8 @@ function paginate({ handle, seq, list, tail, cursor, known, withSource }) {
 /** Back gesture: closes the image viewer first, then the profile. */
 export function initProfile() {
   window.addEventListener('popstate', (e) => {
-    if (viewerPop(e)) return;
-    if (state.view === 'profile') closeProfile();
+    if (state.view === 'profile' && claimPop(e)) closeProfile();
   });
+  // Leaving through the tab bar abandons the opened profiles.
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { frames.length = 0; }));
 }
