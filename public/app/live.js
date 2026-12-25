@@ -4,7 +4,7 @@
 import { mergeIntoTail } from '../rank.js';
 import { authorPosts } from '../bsky.js';
 import { compileTopics, matchKeywords, matchText } from '../topics.js';
-import { unpackFeed } from '../pack.js';
+import { unpackFeed, withSuggested } from '../pack.js';
 import { pool } from '../pool.js';
 import { $ } from './dom.js';
 import { state, itemVisible, rankOpts, inTopicFilter } from './store.js';
@@ -15,25 +15,112 @@ const LIVE_CONCURRENCY = 4;
 // Used only when topics.json predates the exported `settings` (cached old data).
 const DEFAULT_MAX_AGE_HOURS = { actus: 72, tech: 168, videos: 168 };
 
+const TIMEOUT_MS = 20_000; // a file that takes longer is given up (the previous data stays)
+const BOOT_TIMEOUT_MS = 60_000; // at launch nothing waits for it once the cached data is shown
+/** How long the launch waits for the network before showing the data of the previous visit. */
+const BOOT_WAIT_MS = 1200;
+
+const FEEDS = ['actus', 'tech', 'videos'];
+const FILES = [...FEEDS, 'status', 'accounts', 'topics'];
+
+// suggested.json (posts of the accounts only suggested) is only fetched when it is of use.
+let wantSuggested = false;
+const needsSuggested = () => wantSuggested || !!state.data.suggested
+  // Any account followed by hand, except the ones fetched live from Bluesky, may be a suggested one.
+  || [...state.follows.followed].some((id) => !state.follows.live[id]);
+
+function unpackAll(files) {
+  const { suggested, ...data } = files;
+  for (const k of FEEDS) data[k] = unpackFeed(data[k]);
+  if (suggested) data.suggested = Object.fromEntries(FEEDS.map((k) => [k, unpackFeed(suggested[k])]));
+  return withAllSuggested(data);
+}
+
+function withAllSuggested(data) {
+  if (data.suggested) for (const k of FEEDS) data[k] = withSuggested(data[k], data.suggested[k]);
+  return data;
+}
+
+async function readFiles(names, read) {
+  const docs = await Promise.all(names.map((n) => read(n).catch(() => null)));
+  return Object.fromEntries(names.map((n, i) => [n, docs[i] ?? null]));
+}
+
 // 'no-cache' = conditional revalidation (ETag → 304 from GitHub Pages) instead of a full download.
+async function fetchJson(name, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(`data/${name}.json`, { cache: 'no-cache', signal: ctrl.signal });
+    return r.ok ? await r.json() : null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const wantedFiles = () => (needsSuggested() ? [...FILES, 'suggested'] : FILES);
+
 /** Fetches every data file. A file that cannot be fetched is null (never an error). */
-export async function fetchData() {
-  const get = (name) => fetch(`data/${name}.json`, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [actus, tech, videos, status, accounts, topics] = await Promise.all(
-    ['actus', 'tech', 'videos', 'status', 'accounts', 'topics'].map(get));
-  return { actus: unpackFeed(actus), tech: unpackFeed(tech), videos: unpackFeed(videos), status, accounts, topics };
+export async function fetchData({ timeoutMs = TIMEOUT_MS } = {}) {
+  return unpackAll(await readFiles(wantedFiles(), (n) => fetchJson(n, timeoutMs)));
 }
 
 /** Makes `data` the displayed data. A file missing from it (offline) keeps its previous value. */
 export function applyData(data) {
   const next = {};
   for (const k of Object.keys(state.data)) next[k] = data[k] ?? state.data[k];
-  state.data = next;
+  state.data = withAllSuggested(next);
   state.accounts = new Map((next.accounts?.accounts || []).map((a) => [a.id, a]));
 }
 
 export async function loadData() {
   applyData(await fetchData());
+}
+
+/** Loads the posts of the suggested accounts, once (Découvrir, a profile, a new follow). True when they have just arrived. */
+let loadingSuggested = null;
+export function ensureSuggested() {
+  wantSuggested = true;
+  if (state.data.suggested) return Promise.resolve(false);
+  loadingSuggested ??= fetchJson('suggested', TIMEOUT_MS).catch(() => null).then((doc) => {
+    loadingSuggested = null;
+    if (!doc || state.data.suggested) return false;
+    applyData({ suggested: Object.fromEntries(FEEDS.map((k) => [k, unpackFeed(doc[k])])) });
+    return true;
+  });
+  return loadingSuggested;
+}
+
+// ---------- Launch ----------
+
+// The service worker keeps the last good data under these names (see sw.js).
+const dataPath = (name) => new URL(`data/${name}.json`, location.href).pathname;
+
+async function openDataCache() {
+  try {
+    if (!(await caches.has('data'))) return null;
+    const cache = await caches.open('data');
+    return (await cache.match(dataPath('actus'))) ? cache : null;
+  } catch { return null; } // no Cache Storage (private mode, plain http)
+}
+
+/**
+ * First data of the launch. The network gets a short head start; when it is slower than that,
+ * the data of the previous visit is shown at once and `onLate(data)` receives the new one
+ * when it arrives (what is on screen is never replaced by itself: see fresh.js).
+ */
+export async function loadFirstData(onLate) {
+  const network = fetchData({ timeoutMs: BOOT_TIMEOUT_MS });
+  const cache = await openDataCache();
+  if (cache) {
+    const first = await Promise.race([network, new Promise((r) => setTimeout(r, BOOT_WAIT_MS, null))]);
+    if (!first || !FEEDS.some((k) => first[k])) {
+      applyData(unpackAll(await readFiles(wantedFiles(), async (n) => (await cache.match(dataPath(n)))?.json())));
+      network.then(onLate);
+      return;
+    }
+  }
+  applyData(await network);
 }
 
 /** Freshness window (ms) of a feed: the collector's setting, exported in topics.json. */

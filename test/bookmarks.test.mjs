@@ -48,7 +48,7 @@ test('browser: 🔖 adds a post to the Signets page, which keeps it and takes it
     await page.waitForSelector('#view-actus.active');
     await page.route('**/data/*.json', (r) => r.fulfill({ status: 404 }));
     await page.reload();
-    await page.waitForFunction(() => document.querySelector('#actus-list').childElementCount > 0); // app booted (empty state)
+    await page.waitForFunction(() => document.querySelector('#actus-list .empty')); // app booted (empty state)
     await page.click('#saved-btn');
     await page.waitForSelector('#bm-list .tweet');
 

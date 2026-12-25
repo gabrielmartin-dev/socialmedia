@@ -4,13 +4,15 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { unpackFeed } from '../public/pack.js';
+import { unpackFeed, withSuggested } from '../public/pack.js';
 import { entryScore, itemScore, diversify, topicScore, emptyPrefs } from '../public/rank.js';
 import { tokens, jaccard } from './lib/text.mjs';
 import { canonicalUrl, hostOf } from '../public/url.js';
 
 const DIR = process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
-const load = async (n) => unpackFeed(JSON.parse(await fs.readFile(path.join(DIR, `${n}.json`), 'utf8')));
+const read = async (n) => JSON.parse(await fs.readFile(path.join(DIR, `${n}.json`), 'utf8'));
+const suggestedDoc = await read('suggested').catch(() => null);
+const load = async (n) => withSuggested(unpackFeed(await read(n)), unpackFeed(suggestedDoc?.[n]));
 const actus = await load('actus');
 const tech = await load('tech');
 const videos = await load('videos');

@@ -69,3 +69,12 @@ export function unpackFeed(doc) {
   delete doc.sources; delete doc.kw; delete doc.v;
   return doc;
 }
+
+/** `doc` with the entries of `extra` it doesn't have yet (suggested.json, see scripts/lib/suggested.mjs). */
+export function withSuggested(doc, extra) {
+  if (!doc || !extra?.entries?.length) return doc;
+  const known = new Set();
+  eachItem(doc.entries, (it) => known.add(it.id));
+  const isNew = (e) => !(e.kind === 'group' ? e.items : [e]).some((it) => known.has(it.id));
+  return { ...doc, entries: [...doc.entries, ...extra.entries.filter(isNew)] };
+}

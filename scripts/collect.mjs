@@ -19,6 +19,7 @@ import { freshAndUnique, uniqueVideos, capTagVideos } from './lib/dedupe.mjs';
 import { safeUrl, canonicalUrl } from '../public/url.js';
 import { checkRun } from './lib/health.mjs';
 import { packFeed } from '../public/pack.js';
+import { splitDocs } from './lib/suggested.mjs';
 import { topicsForClient } from './lib/client-config.mjs';
 import { compileScope, generalistOrigins, sourceMinScores, filterScope, compileRight, filterRight, isTagItem, compileTagVideos, tagVideoReason } from './lib/scope.mjs';
 import { ResolutionCache, cachedResolve, DAY, HOUR } from './lib/cache.mjs';
@@ -329,21 +330,14 @@ async function main() {
   };
 
   await fs.mkdir(OUT, { recursive: true });
-  await fs.writeFile(path.join(OUT, 'actus.json'), JSON.stringify(packFeed({
-    ...meta,
-    halfLifeHours: topicsCfg.halfLifeHours.actus,
-    entries: groupDuplicates(actusItems, topicsCfg.dedup),
-  })));
-  await fs.writeFile(path.join(OUT, 'tech.json'), JSON.stringify(packFeed({
-    ...meta,
-    halfLifeHours: topicsCfg.halfLifeHours.tech ?? 24,
-    entries: groupDuplicates(techItems, topicsCfg.dedup),
-  })));
-  await fs.writeFile(path.join(OUT, 'videos.json'), JSON.stringify(packFeed({
-    ...meta,
-    halfLifeHours: topicsCfg.halfLifeHours.videos,
-    entries: videoItems,
-  })));
+  const { main, suggested } = splitDocs({
+    actus: { ...meta, halfLifeHours: topicsCfg.halfLifeHours.actus, entries: groupDuplicates(actusItems, topicsCfg.dedup) },
+    tech: { ...meta, halfLifeHours: topicsCfg.halfLifeHours.tech ?? 24, entries: groupDuplicates(techItems, topicsCfg.dedup) },
+    videos: { ...meta, halfLifeHours: topicsCfg.halfLifeHours.videos, entries: videoItems },
+  });
+  const writeDoc = (name, doc) => fs.writeFile(path.join(OUT, `${name}.json`), JSON.stringify(doc));
+  for (const [feed, doc] of Object.entries(main)) await writeDoc(feed, packFeed(doc));
+  await writeDoc('suggested', { generatedAt: meta.generatedAt, ...Object.fromEntries(Object.entries(suggested).map(([feed, doc]) => [feed, packFeed(doc)])) });
   // Last activity per account, for the Découvrir tab.
   const lastPost = new Map();
   for (const it of [...actusItems, ...techItems, ...videoItems]) {

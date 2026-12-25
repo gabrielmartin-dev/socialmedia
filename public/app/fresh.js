@@ -67,7 +67,11 @@ export function clearPending() {
  * if there is something new, only the pill appears, and the data is swapped on tap.
  */
 export async function checkForNew() {
-  const next = await fetchData();
+  offerNew(await fetchData());
+}
+
+/** Keeps `next` behind the pill. */
+export function offerNew(next) {
   if (!FEEDS.some((k) => next[k])) return; // offline or failed
   // Status (age, unavailable sources) is not part of the feed: it can be updated silently.
   if (next.status) state.data.status = next.status;

@@ -12,6 +12,7 @@ import { pool } from '../pool.js';
 import { renderEntry } from './cards.js';
 import { actions } from './actions.js';
 import { setFollow } from './follow.js';
+import { ensureSuggested } from './live.js';
 import { KIND_LABEL } from './util.js';
 
 export function followButton(account) {
@@ -171,10 +172,11 @@ export function renderDiscover() {
   renderTabs();
 
   if (tab === 'suggestions') {
+    ensureSuggested().then((arrived) => { if (arrived && state.view === 'discover' && tab === 'suggestions') renderDiscover(); });
     const suggestions = [...state.accounts.values()].filter((a) => !isFollowed(a));
     const order = ['Médias', 'Personnalités', 'Tech', 'YouTube', 'TikTok'];
     const cats = [...new Set(suggestions.map((a) => a.category || 'Autres'))].sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
-    // The suggested sources' items are in the data too (not shown): used to sort and describe the accounts.
+    // The suggested sources' items (loaded just above): used to sort and describe the accounts.
     const cap = state.data.actus?.scoreCap ?? 6;
     const minScore = state.data.topics?.topicMinScore ?? 1;
     const labelOf = (t) => state.data.topics?.topics?.[t]?.label;
