@@ -6,7 +6,7 @@ import { $, h, svg, ICONS, playEnter } from './dom.js';
 import { renderEntry, stopAllInline } from './cards.js';
 import { deactivateReel } from './reels.js';
 import { switchView } from './tabs.js';
-import { viewerPop } from './viewer.js';
+import { claimPop } from './viewer.js';
 import { actions } from './actions.js';
 import { state, isFeed } from './store.js';
 import { descendants, firstBatch, toggleLabel } from './threadtree.js';
@@ -221,8 +221,7 @@ async function render(item) {
 export function initThread() {
   window.addEventListener('scroll', () => { if (state.view === 'thread') updateNext(); }, { passive: true });
   window.addEventListener('popstate', (e) => {
-    if (viewerPop(e)) return;
-    if (state.view === 'thread') onBack();
+    if (state.view === 'thread' && claimPop(e)) onBack();
   });
   // Leaving through the tab bar abandons the whole stack of threads.
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { frames.length = 0; }));

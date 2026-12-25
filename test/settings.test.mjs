@@ -42,6 +42,7 @@ test('parseBackup: refuses what is not a backup of this app', () => {
 test('reset erases every key of the app but keeps the install pop-up key', () => {
   for (const k of Object.keys(BACKUP_KEYS)) assert.ok(RESET_KEYS.includes(k));
   assert.ok(RESET_KEYS.includes('seen2'));
+  assert.ok('votes' in BACKUP_KEYS, 'the votes go with the weights they changed');
   assert.ok(!RESET_KEYS.includes('installGuide'));
 });
 

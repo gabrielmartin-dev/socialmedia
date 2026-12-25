@@ -10,11 +10,15 @@ import { actions } from './actions.js';
 import { isChatter } from '../bskypost.js';
 
 // ---------- Storage (never throws) ----------
+let frozen = false;
+/** After « Tout effacer » / a restored backup: nothing more is written before the page reloads (leaving it saves the visit, the screen…). */
+export function freezeStore() { frozen = true; }
 export const store = {
   get(key, fallback) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
   },
   set(key, value) {
+    if (frozen) return;
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode etc. */ }
   },
 };

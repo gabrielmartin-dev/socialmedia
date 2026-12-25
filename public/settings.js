@@ -34,11 +34,12 @@ export const BACKUP_KEYS = {
   hidePaid: (v) => typeof v === 'boolean',
   saved: Array.isArray,
   opened: isObj,
+  votes: isObj,
   settings: isObj,
 };
 // Erased by « Tout effacer » on top of the backup keys (history of what was seen, last visit).
 // The install pop-up key is kept: it must not come back.
-export const RESET_KEYS = [...Object.keys(BACKUP_KEYS), 'seen2', 'lastVisit', 'lastGenerated', 'feedbackDraft', 'reelsMuted'];
+export const RESET_KEYS = [...Object.keys(BACKUP_KEYS), 'seen2', 'lastVisit', 'lastGenerated', 'feedbackDraft', 'reelsMuted', 'screen', 'videoPos'];
 
 export const BACKUP_APP = 'timeline-perso';
 

@@ -8,20 +8,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import http from 'node:http';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { withApp, skip, PUBLIC } from './helpers/browser.mjs';
 
-const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const read = (f) => fs.readFile(path.join(PUBLIC, f), 'utf8');
 
-test('the Signets module is in the offline shell and wired before the profile and thread', async () => {
+test('the Signets module is in the offline shell', async () => {
   assert.match(await read('sw.js'), /'app\/bookmarks\.js'/);
-  const app = await read('app.js');
-  const b = app.indexOf('initBookmarks();');
-  assert.ok(b > 0 && b < app.indexOf('initProfile();') && b < app.indexOf('initThread();'),
-    'its popstate handler must run before the profile/thread ones (they go back to the Signets page)');
 });
 
 test('nothing visible still says « Enregistrés »', async () => {
@@ -31,37 +24,6 @@ test('nothing visible still says « Enregistrés »', async () => {
 });
 
 // ---------- Browser run ----------
-
-let playwright = null;
-try { playwright = createRequire(import.meta.url)('playwright'); } catch { /* not installed */ }
-const hasData = await fs.access(path.join(PUBLIC, 'data', 'videos.json')).then(() => true, () => false);
-const skip = !playwright ? 'Playwright not installed' : !hasData ? 'no data (npm run sample)' : false;
-
-async function withApp(contextOptions, run) {
-  const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-  const server = http.createServer(async (req, res) => {
-    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (p.endsWith('/')) p += 'index.html';
-    const file = path.join(PUBLIC, path.normalize(p));
-    if (p === '/sw.js' || !file.startsWith(PUBLIC)) { res.writeHead(404).end(); return; }
-    try { res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(await fs.readFile(file)); }
-    catch { res.writeHead(404).end(); }
-  });
-  await new Promise((r) => server.listen(0, r));
-  const browser = await playwright.chromium.launch();
-  try {
-    const ctx = await browser.newContext(contextOptions);
-    await ctx.addInitScript(() => { try { localStorage.setItem('installGuide', '1'); } catch { /* */ } });
-    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => r.abort());
-    const page = await ctx.newPage();
-    await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    await page.waitForSelector('#actus-list .tweet');
-    await run(page);
-  } finally {
-    await browser.close();
-    server.close();
-  }
-}
 
 const savedIds = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('saved') || '[]').map((i) => i.id));
 
