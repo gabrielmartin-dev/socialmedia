@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileTopics, annotate, groupDuplicates } from './lib/score.mjs';
 import { packFeed } from '../public/pack.js';
+import { splitDocs } from './lib/suggested.mjs';
 import { topicsForClient } from './lib/client-config.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -102,9 +103,14 @@ const generatedAt = new Date().toISOString();
 const out = path.join(ROOT, 'public', 'data');
 await fs.mkdir(out, { recursive: true });
 const actus = [...articles, ...posts].map((i) => annotate(i, matchers));
-await fs.writeFile(path.join(out, 'actus.json'), JSON.stringify(packFeed({ generatedAt, scoreCap: topicsCfg.scoreCap, halfLifeHours: topicsCfg.halfLifeHours.actus, entries: groupDuplicates(actus, topicsCfg.dedup) })));
-await fs.writeFile(path.join(out, 'tech.json'), JSON.stringify(packFeed({ generatedAt, scoreCap: topicsCfg.scoreCap, halfLifeHours: topicsCfg.halfLifeHours.tech ?? 24, entries: techArticles.map((i) => annotate(i, techMatchers)) })));
-await fs.writeFile(path.join(out, 'videos.json'), JSON.stringify(packFeed({ generatedAt, scoreCap: topicsCfg.scoreCap, halfLifeHours: topicsCfg.halfLifeHours.videos, entries: videos.map((i) => annotate(i, matchers)) })));
+const half = topicsCfg.halfLifeHours;
+const demo = splitDocs({
+  actus: { generatedAt, scoreCap: topicsCfg.scoreCap, halfLifeHours: half.actus, entries: groupDuplicates(actus, topicsCfg.dedup) },
+  tech: { generatedAt, scoreCap: topicsCfg.scoreCap, halfLifeHours: half.tech ?? 24, entries: techArticles.map((i) => annotate(i, techMatchers)) },
+  videos: { generatedAt, scoreCap: topicsCfg.scoreCap, halfLifeHours: half.videos, entries: videos.map((i) => annotate(i, matchers)) },
+});
+for (const [feed, doc] of Object.entries(demo.main)) await fs.writeFile(path.join(out, `${feed}.json`), JSON.stringify(packFeed(doc)));
+await fs.writeFile(path.join(out, 'suggested.json'), JSON.stringify({ generatedAt, ...Object.fromEntries(Object.entries(demo.suggested).map(([feed, doc]) => [feed, packFeed(doc)])) }));
 const accounts = [A, B, C, D, E].map((x) => ({ id: x.id, name: x.name, avatar: null, kind: 'media', feed: 'actus', url: 'https://example.org', handle: 'example.org', description: 'Média fictif pour la démo.', suggested: !!x.suggested, category: 'Médias', lastTitle: 'Dernier article fictif', lastAt: ago(30) }));
 accounts.push({ id: 'bsky:suggere.example', name: 'Personnalité suggérée', avatar: null, kind: 'bluesky', feed: 'actus', url: 'https://bsky.app', handle: '@suggere.example', description: 'Compte Bluesky fictif suggéré.', suggested: true, category: 'Personnalités', lastTitle: '', lastAt: null });
 await fs.writeFile(path.join(out, 'accounts.json'), JSON.stringify({ generatedAt, accounts }));

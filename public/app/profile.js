@@ -11,6 +11,7 @@ import { switchView } from './tabs.js';
 import { claimPop } from './viewer.js';
 import { paintVotes } from './votes.js';
 import { paintBookmarks } from './bookmarks.js';
+import { ensureSuggested } from './live.js';
 import { actions } from './actions.js';
 import { state, isFeed, accountFromSource } from './store.js';
 import { KIND_LABEL, domainOf } from './util.js';
@@ -158,6 +159,11 @@ async function renderProfile() {
   };
   list.after(tail);
   showPosts(profilePostsFromData(a.id));
+  if (state.accounts.get(a.id)?.suggested && !state.data.suggested) {
+    const arrived = await ensureSuggested();
+    if (!current(frame, seq)) return;
+    if (arrived) showPosts(profilePostsFromData(a.id));
+  }
 
   if (isBsky) {
     try {

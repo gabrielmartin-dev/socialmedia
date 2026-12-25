@@ -81,8 +81,8 @@ function emptyState(key, data) {
       h('button', { class: 'empty-btn', type: 'button', text: 'Découvrir des comptes', onclick: () => actions.switchView('discover') }));
   }
   return h('div', { class: 'empty' },
-    h('strong', { text: data ? 'Rien pour le moment' : 'Pas encore de données' }),
-    data ? 'Reviens un peu plus tard.' : 'La collecte n’a pas encore tourné. Attends la prochaine mise à jour automatique.',
+    h('strong', { text: data ? 'Rien pour le moment' : 'Impossible de charger les posts' }),
+    data ? 'Reviens un peu plus tard.' : 'Vérifie ta connexion, puis réessaie.',
     h('button', { class: 'empty-btn', type: 'button', text: 'Rafraîchir', onclick: () => actions.refresh() }));
 }
 

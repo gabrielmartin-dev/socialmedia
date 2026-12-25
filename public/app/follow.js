@@ -3,7 +3,7 @@
 import { state, saveFollows, FEED_KEYS } from './store.js';
 import { toast } from './dom.js';
 import { actions } from './actions.js';
-import { loadLive } from './live.js';
+import { loadLive, ensureSuggested } from './live.js';
 
 /**
  * Follow / unfollow. Unfollowing offers « Annuler » in the toast; `onUndo` lets the caller put
@@ -34,6 +34,7 @@ export async function setFollow(account, follow, { onUndo, silent = false } = {}
     });
   }
   if (follow && f.live[account.id]) await loadLive();
+  else if (follow && state.accounts.get(account.id)?.suggested) await ensureSuggested();
   FEED_KEYS.forEach((k) => { state.feeds[k].dirty = true; });
   state.reels.built = false;
   actions.afterFollow();

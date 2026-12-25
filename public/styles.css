@@ -324,6 +324,16 @@ div.avatar.square { background: var(--bg-elev); }
 .sentinel { height: 1px; }
 .feed-footer { color: var(--muted); text-align: center; padding: 24px 16px 32px; font-size: 13px; }
 .feed-footer button { color: var(--accent); margin-top: 8px; font-size: 13px; }
+.skeleton { display: grid; grid-template-columns: 40px 1fr; gap: 10px 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); animation: skeleton 1.4s ease-in-out infinite alternate; }
+.skeleton i { width: 40px; height: 40px; border-radius: 50%; grid-row: span 3; }
+.skeleton i, .skeleton span { background: var(--bg-elev); }
+:root[data-theme="light"] .skeleton > * { background: var(--border); }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] .skeleton > * { background: var(--border); } }
+.skeleton span { height: 12px; border-radius: 6px; }
+.skeleton span:first-of-type { width: 45%; }
+.skeleton span:last-of-type { width: 80%; margin-bottom: 30px; }
+@keyframes skeleton { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 .empty { color: var(--muted); text-align: center; padding: 60px 24px; }
 .empty strong { display: block; color: var(--text); font-size: 20px; margin-bottom: 6px; }
 .empty-btn {

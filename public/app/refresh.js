@@ -30,13 +30,16 @@ export async function refresh() {
   ptr.classList.add('loading');
   ptr.style.height = '56px';
   const before = state.data.actus?.generatedAt;
-  await loadData();
-  clearPending();
-  showLoaded();
-  btn.classList.remove('spinning');
-  ptr.classList.remove('loading');
-  ptr.style.height = '0';
-  refreshing = false;
+  try {
+    await loadData();
+    clearPending();
+    showLoaded();
+  } finally {
+    btn.classList.remove('spinning');
+    ptr.classList.remove('loading');
+    ptr.style.height = '0';
+    refreshing = false;
+  }
   toast(state.data.actus?.generatedAt && state.data.actus.generatedAt !== before ? 'Nouveaux contenus' : 'Timeline mélangée');
 }
 

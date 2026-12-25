@@ -33,7 +33,7 @@ function loadFollows() {
 
 export const state = {
   view: 'actus',
-  data: { actus: null, tech: null, videos: null, status: null, accounts: null, topics: null },
+  data: { actus: null, tech: null, videos: null, status: null, accounts: null, topics: null, suggested: null },
   // Follows, stored on the phone. `live` = Bluesky accounts followed from search,
   // fetched directly by the app since the collector doesn't know them.
   follows: loadFollows(),

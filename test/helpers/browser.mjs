@@ -49,17 +49,24 @@ async function bluesky(route, { searchDelay = 0 } = {}) {
 }
 
 /**
- * Opens the app and calls `run(page, { base })`. `contextOptions` are Playwright's; `searchDelay`
+ * Opens the app and calls `run(page, { base, ctx, net })`. `contextOptions` are Playwright's; `net`
+ * changes what the server answers; `searchDelay`
  * slows the account search; `beforeOpen(context)` runs before the first page load.
  */
 export async function withApp(contextOptions, run, { searchDelay, beforeOpen, serviceWorker = false } = {}) {
+  const net = { dataDelay: 0, data: {}, asked: [] }; // `data`: file name → function changing its JSON
   const server = http.createServer(async (req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
     const file = path.join(PUBLIC, path.normalize(p));
     if ((p === '/sw.js' && !serviceWorker) || !file.startsWith(PUBLIC)) { res.writeHead(404).end(); return; }
-    try { const body = await fs.readFile(file); res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(body); }
-    catch { res.writeHead(404).end(); }
+    const name = /^\/data\/(\w+)\.json$/.exec(p)?.[1];
+    if (name) { net.asked.push(name); await new Promise((r) => setTimeout(r, net.dataDelay)); }
+    try {
+      let body = await fs.readFile(file);
+      if (net.data[name]) body = JSON.stringify(net.data[name](JSON.parse(body)));
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(body);
+    } catch { res.writeHead(404).end(); }
   });
   await new Promise((r) => server.listen(0, r));
   const browser = await playwright.chromium.launch();
@@ -73,7 +80,7 @@ export async function withApp(contextOptions, run, { searchDelay, beforeOpen, se
     const page = await ctx.newPage();
     await page.goto(base);
     await page.waitForSelector('#actus-list .tweet');
-    await run(page, { base, ctx });
+    await run(page, { base, ctx, net });
   } finally {
     await browser.close();
     server.close();

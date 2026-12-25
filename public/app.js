@@ -3,7 +3,7 @@
 import { actions } from './app/actions.js';
 import { state, initStore } from './app/store.js';
 import { initFeeds, renderAllFeeds } from './app/feed.js';
-import { loadData, loadLive, applyData } from './app/live.js';
+import { loadFirstData, loadLive, applyData } from './app/live.js';
 import { initSheet, openSheet } from './app/sheet.js';
 import { initDiscover, renderDiscover } from './app/discover.js';
 import { $ } from './app/dom.js';
@@ -12,7 +12,7 @@ import { initThread, openThread, resumeThread } from './app/thread.js';
 import { initReels } from './app/reels.js';
 import { initTabs } from './app/tabs.js';
 import { initRefresh, refresh, showLoaded } from './app/refresh.js';
-import { initFresh, checkForNew, renderStatusBar } from './app/fresh.js';
+import { initFresh, checkForNew, offerNew, renderStatusBar } from './app/fresh.js';
 import { initInfoSheet } from './app/infosheet.js';
 import { initInstall } from './app/install.js';
 import { initSettings } from './app/settings.js';
@@ -87,7 +87,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   }
 }
 
-await loadData();
+await loadFirstData(offerNew);
 beginRestore();
 renderAllFeeds();
 finishRestore(switchView);
