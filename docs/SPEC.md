@@ -225,7 +225,7 @@ Pour un post Bluesky, le texte et la carte de lien (titre, description, URL) son
 ## 5. Architecture technique
 
 ```
-GitHub Actions (cron toutes les 20 min)
+GitHub Actions (cron, et « Relance régulière »)
   └─ script de collecte (Node.js)
        ├─ RSS médias + YouTube + RSSHub
        ├─ API publique Bluesky (posts des comptes + recherche hashtags)

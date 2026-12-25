@@ -19,6 +19,7 @@ import { freshAndUnique, uniqueVideos, capTagVideos } from './lib/dedupe.mjs';
 import { safeUrl, canonicalUrl } from '../public/url.js';
 import { checkRun } from './lib/health.mjs';
 import { packFeed } from '../public/pack.js';
+import { HttpCache } from './lib/httpcache.mjs';
 import { splitDocs } from './lib/suggested.mjs';
 import { topicsForClient } from './lib/client-config.mjs';
 import { compileScope, generalistOrigins, sourceMinScores, filterScope, compileRight, filterRight, isTagItem, compileTagVideos, tagVideoReason, limitAggregators } from './lib/scope.mjs';
@@ -29,6 +30,8 @@ const OUT = path.join(ROOT, 'public', 'data');
 // Persistent resolutions (restored / saved by actions/cache between runs).
 const CACHE_DIR = process.env.COLLECT_CACHE_DIR || path.join(ROOT, '.cache', 'collect');
 const cache = new ResolutionCache(path.join(CACHE_DIR, 'resolutions.json'));
+// Feeds of the previous run, not downloaded again when unchanged (see lib/httpcache.mjs).
+const httpCache = new HttpCache(path.join(CACHE_DIR, 'feeds.json.gz'));
 // Items published by the previous runs (see lib/archive.mjs).
 const archive = new ItemArchive(path.join(CACHE_DIR, 'items.json'));
 
@@ -51,7 +54,7 @@ function register(entry) {
 async function collectMedia(media, type = 'rss') {
   const feedName = type === 'tech' ? 'tech' : 'actus';
   const results = await pool(media.map((src) => async () => {
-    const feed = await fetchSourceFeed(src, { cache });
+    const feed = await fetchSourceFeed(src, { cache, httpCache });
     const source = { ...src, avatar: src.avatar || faviconFor(src.site || feed.feedUrl) };
     register({
       id: src.id, name: src.name, avatar: source.avatar, kind: 'media', feed: feedName,
@@ -228,6 +231,7 @@ async function main() {
   await cache.load();
   cache.deletePrefix('short:'); // first version of the short links, failures cached 30 days
   await archive.load();
+  await httpCache.load();
   const sources = await readJson('config/sources.json');
   const topicsCfg = await readJson('config/topics.json');
   const settings = sources.settings;
@@ -318,6 +322,8 @@ async function main() {
   if (!health.ok) cache.deletePrefix('feedfail:');
   // Resolutions learned during this run are kept even if the run is then rejected.
   await cache.save().catch((err) => console.warn(`Cache de résolutions non sauvegardé : ${err.message}`));
+  await httpCache.save().catch((err) => console.warn(`Cache des flux non sauvegardé : ${err.message}`));
+  console.log(`Flux : ${httpCache.stats.unchanged} inchangé(s) depuis la dernière collecte, ${httpCache.stats.full} téléchargé(s)`);
   await archive.save().catch((err) => console.warn(`Archive des éléments non sauvegardée : ${err.message}`));
   console.log(`Cache de résolutions : ${cache.stats.hits} utilisés, ${cache.stats.misses} résolus, ${cache.stats.fallbacks} périmés`);
 

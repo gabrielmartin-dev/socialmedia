@@ -46,7 +46,7 @@ La roue ⚙ en haut à droite ouvre les **Paramètres** : thème (sombre, clair 
    - **iPhone (Safari)** : bouton Partager → « Sur l'écran d'accueil »
    - **Android (Chrome)** : menu ⋮ → « Ajouter à l'écran d'accueil »
 
-Les données se mettent ensuite à jour toutes les 20 minutes, sans rien faire.
+Les données se mettent ensuite à jour toutes seules. GitHub retarde beaucoup les tâches planifiées (toutes les 4 à 7 h en pratique) : pour une collecte toutes les 30 minutes environ, aller dans **Settings → Environments → relance**, cocher **Wait timer**, mettre `30` et enregistrer. Le workflow « Relance régulière » s'occupe du reste ; sans cette minuterie, il ne fait rien.
 
 ### Optionnel : recherche Bluesky par hashtags
 

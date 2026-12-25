@@ -1,6 +1,6 @@
 // Freshness helpers (pure, no DOM): age of the data, detection of new entries, failed sources.
 
-const STALE_AFTER_MS = 2 * 3600e3; // the collector runs every 20 min: older than 2 h is worth flagging
+const STALE_AFTER_MS = 2 * 3600e3; // meant to be collected every 30 min: older than 2 h is worth flagging
 
 /** "à jour il y a 12 min" label of the data generated at `iso`. */
 export function ageLabel(iso, now = Date.now()) {
