@@ -42,6 +42,7 @@
     <section id="view-actus" class="view feed-view active" aria-label="Actus">
       <div class="ptr"><span class="spinner"></span></div>
       <div class="chips" id="actus-chips" role="group" aria-label="Filtrer par sujet" hidden></div>
+      <section class="essentiel" id="essentiel" aria-labelledby="essentiel-title" hidden></section>
       <div id="actus-list" class="feed">
         <!-- Shown until the first posts are there (app/feed.js empties the list). -->
         <div class="skeleton" aria-hidden="true"><i></i><span></span><span></span><span></span></div>
@@ -149,6 +150,10 @@
     <button class="sheet-btn" id="sheet-save">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Zm1 2v12.3l5-2.86 5 2.86V5H7Z"/></svg>
       <span><strong>Ajouter aux signets</strong><small id="sheet-save-sub">Pour le retrouver plus tard</small></span>
+    </button>
+    <button class="sheet-btn" id="sheet-share">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="m12 2.6 5.7 5.7-1.4 1.4L13 6.4V16h-2V6.4L7.7 9.7 6.3 8.3 12 2.6ZM5 14v5h14v-5h2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5h2Z"/></svg>
+      <span><strong>Partager</strong><small id="sheet-share-sub"></small></span>
     </button>
     <button class="sheet-btn" id="sheet-more">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v4h4v2h-4v4h-2v-4H7v-2h4V7h2Z"/></svg>

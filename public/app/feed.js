@@ -4,6 +4,7 @@ import { rank, emptyPrefs } from '../rank.js';
 import { withoutPaid } from '../paywall.js';
 import { $, h, toast } from './dom.js';
 import { renderEntry } from './cards.js';
+import { renderEssentiel } from './essentiel.js';
 import { actions } from './actions.js';
 import { maxAgeMs } from './live.js';
 import { restoredRanking, restoredCount } from './restore.js';
@@ -42,6 +43,7 @@ export function renderFeed(key) {
   // After a reload, everything that was on screen is rendered again so its place exists.
   while (feed.rendered < Math.min(restoredCount(key), feed.ranked.length)) appendFeed(key);
   renderFooter(key);
+  if (key === 'actus') renderEssentiel();
 }
 
 /** Empty feed: say why and offer the action that makes sense (refresh, or find accounts to follow). */

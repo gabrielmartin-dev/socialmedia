@@ -35,11 +35,12 @@ export const BACKUP_KEYS = {
   saved: Array.isArray,
   opened: isObj,
   votes: isObj,
+  mutedWords: Array.isArray,
   settings: isObj,
 };
 // Erased by « Tout effacer » on top of the backup keys (history of what was seen, last visit).
 // The install pop-up key is kept: it must not come back.
-export const RESET_KEYS = [...Object.keys(BACKUP_KEYS), 'seen2', 'lastVisit', 'lastGenerated', 'feedbackDraft', 'reelsMuted', 'screen', 'videoPos'];
+export const RESET_KEYS = [...Object.keys(BACKUP_KEYS), 'seen2', 'lastVisit', 'lastGenerated', 'feedbackDraft', 'reelsMuted', 'screen', 'videoPos', 'essentiel'];
 
 export const BACKUP_APP = 'timeline-perso';
 
@@ -78,6 +79,7 @@ export function backupSummary(data) {
     n(follows, 'abonnement', 'abonnements'),
     n(data.saved?.length || 0, 'signet', 'signets'),
     n(data.hidden?.length || 0, 'post masqué', 'posts masqués'),
+    n(data.mutedWords?.length || 0, 'mot masqué', 'mots masqués'),
   ].filter(Boolean).join(', ') || 'tes réglages';
 }
 

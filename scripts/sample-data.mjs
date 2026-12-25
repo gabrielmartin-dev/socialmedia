@@ -42,6 +42,8 @@ const articles = [
   [B, 'Un festival de cinéma s’ouvre ce week-end', 'Programmation et invités.', 15, 280],
   [C, 'Hôpital : les soignants dénoncent le manque de moyens', 'Témoignages dans plusieurs services d’urgences.', 300, 0],
   [D, 'Salaires : le SMIC revalorisé, insuffisant selon les syndicats', '', 420, 160],
+  [B, 'Expulsions locatives : forte hausse cette année, alertent les associations', '', 200, 60],
+  [A, 'Hôpital : les soignants dénoncent un manque de moyens', 'Reportage aux urgences.', 320, 90],
   [E, 'Grève : les cheminots reconduisent le mouvement', 'Article d’un média suggéré, visible seulement une fois suivi.', 5, 60],
 ].map(([s, title, text, min, hue], i) => ({
   id: 'demo-a' + i, kind: 'article', platform: 'rss', source: s, title, text,

@@ -10,10 +10,10 @@ const VERSION = '__BUILD_ID__';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'app.js',
-  'app/actions.js', 'app/bars.js', 'app/bookmarks.js', 'app/cards.js', 'app/desktop.js', 'app/discover.js', 'app/dom.js', 'app/feed.js', 'app/focus.js', 'app/follow.js', 'app/fresh.js', 'app/hls.js',
+  'app/actions.js', 'app/bars.js', 'app/bookmarks.js', 'app/cards.js', 'app/desktop.js', 'app/discover.js', 'app/dom.js', 'app/essentiel.js', 'app/feed.js', 'app/focus.js', 'app/follow.js', 'app/fresh.js', 'app/hls.js',
   'app/infosheet.js', 'app/install.js', 'app/live.js', 'app/media.js', 'app/profile.js', 'app/reelcontrols.js', 'app/reels.js', 'app/refresh.js', 'app/remove.js', 'app/restore.js', 'app/resume.js', 'app/retune.js', 'app/settings.js', 'app/sheet.js', 'app/store.js',
   'app/tabs.js', 'app/thread.js', 'app/threadtree.js', 'app/util.js', 'app/viewer.js', 'app/viewport.js', 'app/votes.js',
-  'boot.js', 'bsky.js', 'bskypost.js', 'discovery.js', 'find.js', 'freshness.js', 'install.js', 'norm.js', 'pack.js', 'paywall.js', 'pool.js', 'rank.js', 'saved.js', 'seen.js', 'settings.js', 'snapshot.js', 'topics.js', 'url.js', 'votes.js',
+  'boot.js', 'bsky.js', 'bskypost.js', 'discovery.js', 'essentiel.js', 'find.js', 'freshness.js', 'install.js', 'muted.js', 'norm.js', 'pack.js', 'paywall.js', 'pool.js', 'rank.js', 'saved.js', 'seen.js', 'settings.js', 'snapshot.js', 'topics.js', 'url.js', 'votes.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 

@@ -86,3 +86,9 @@ export async function withApp(contextOptions, run, { searchDelay, beforeOpen, se
     server.close();
   }
 }
+
+/** Back to the top of the page, with the top bar shown. */
+export async function toTop(page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => document.querySelector('.topbar').getBoundingClientRect().top >= 0);
+}
