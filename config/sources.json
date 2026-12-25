@@ -3,6 +3,7 @@
     "actusMaxAgeHours": 72,
     "videosMaxAgeHours": 168,
     "tagVideosPerAccount": 3,
+    "aggregatorShare": 0.2,
     "techMaxAgeHours": 168,
     "bskyPostsPerAccount": 30,
     "bskySearchLimit": 100, "ogImageFetchesPerRun": 40,
@@ -499,6 +500,7 @@
       "lang": "en",
       "site": "https://news.ycombinator.com",
       "feed": "https://hnrss.org/best",
+      "aggregator": true,
       "_comment": "Seulement les articles les mieux notés par la communauté."
     },
     {
@@ -644,7 +646,8 @@
       "name": "Lobsters",
       "lang": "en",
       "site": "https://lobste.rs",
-      "feed": "https://lobste.rs/rss"
+      "feed": "https://lobste.rs/rss",
+      "aggregator": true
     },
     {
       "id": "mistral",
