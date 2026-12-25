@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { withApp, skip, PHONE } from './helpers/browser.mjs';
+import { withApp, skip, PHONE, toTop } from './helpers/browser.mjs';
 
 const opts = { skip, timeout: 90_000 };
 const stored = (page, key) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), key);
@@ -48,6 +48,7 @@ test('browser: « Remettre le tri à zéro » clears the votes too, « Annuler �
     await page.locator('#actus-list .votes button').first().click();
     const votes = await stored(page, 'votes');
     assert.equal(Object.keys(votes).length, 1);
+    await toTop(page);
     await page.click('#settings-btn');
     await page.click('text=Remettre le tri à zéro');
     assert.deepEqual(await stored(page, 'votes'), {});
@@ -65,7 +66,9 @@ test('browser: « Tout effacer » leaves nothing of the previous use', opts, asy
     await page.locator('#actus-list .votes button').first().click();
     await page.locator('#actus-list .bm').first().click();
     await page.evaluate(() => { localStorage.setItem('videoPos', '{"x":{"t":12}}'); window.scrollTo(0, 1500); });
-    await page.click('#settings-btn');
+    await toTop(page);
+    await toTop(page);
+   await page.click('#settings-btn');
     await page.click('.set-row.danger');
     // What the page saves when it is left (visit, screen, position…) must not come back.
     const url = page.url();

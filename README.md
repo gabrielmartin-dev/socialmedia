@@ -27,6 +27,12 @@ Tes abonnements sont enregistrés sur ton téléphone.
 
 La roue ⚙ en haut à droite ouvre les **Paramètres** : thème (sombre, clair ou automatique), taille du texte, lecture automatique des vidéos, articles payants, remise à zéro du tri et des posts masqués, export / restauration d'une sauvegarde, et « Tout effacer ». Tout reste sur le téléphone.
 
+**Mots masqués** (Paramètres → Fil) : les posts, articles et vidéos qui contiennent un mot disparaissent des fils, pour 1 jour, 1 semaine ou toujours.
+
+**L'essentiel du jour**, en haut d'Actus : jusqu'à 5 sujets repris par le plus de médias en 24 h (`public/essentiel.js`), jusqu'à « C'est lu ».
+
+**Partager** (menu ⋯) ouvre le partage du téléphone, ou copie le lien sur ordinateur.
+
 **Envoyer un retour** (depuis les Paramètres) envoie le message à un formulaire [Formspree](https://formspree.io), qui le transfère par email. L'identifiant du formulaire est `FEEDBACK_FORM_ID` dans `public/settings.js`.
 
 ## Mise en ligne (une seule fois)

@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { withApp, skip, PUBLIC } from './helpers/browser.mjs';
+import { withApp, skip, PUBLIC, toTop } from './helpers/browser.mjs';
 
 const read = (f) => fs.readFile(path.join(PUBLIC, f), 'utf8');
 
@@ -37,7 +37,9 @@ test('browser: 🔖 adds a post to the Signets page, which keeps it and takes it
     // The ranking is not touched: no vote, no preference change.
     assert.equal(await page.evaluate(() => localStorage.getItem('votes')), null);
 
-    await page.click('#saved-btn');
+    await toTop(page); // the bars slide away when the page scrolls down
+    await toTop(page);
+   await page.click('#saved-btn');
     await page.waitForSelector('#view-bookmarks.active');
     assert.equal(await page.textContent('#bm-count'), '1 signet');
     assert.equal(await page.locator('#bm-list .tweet').count(), 1);
@@ -49,6 +51,7 @@ test('browser: 🔖 adds a post to the Signets page, which keeps it and takes it
     await page.route('**/data/*.json', (r) => r.fulfill({ status: 404 }));
     await page.reload();
     await page.waitForFunction(() => document.querySelector('#actus-list .empty')); // app booted (empty state)
+    await toTop(page);
     await page.click('#saved-btn');
     await page.waitForSelector('#bm-list .tweet');
 
@@ -73,6 +76,7 @@ test('browser: 🔖 in Vidéos, and back from a profile opened on the Signets pa
     assert.ok(side > 0 && side < bar, 'the side column fits on screen');
 
     await page.click('.tab[data-view=actus]');
+    await toTop(page);
     await page.click('#saved-btn');
     await page.waitForSelector('#bm-list .tweet');
     await page.locator('#bm-list .tweet .name.clickable').first().click();

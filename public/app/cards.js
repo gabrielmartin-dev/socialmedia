@@ -418,6 +418,16 @@ function postCard(item, votes) {
   ], item.url);
 }
 
+/** The articles of a group, one line each: outlet, age, title. */
+export const groupList = (items) => h('div', { class: 'group-list' }, items.map((i) =>
+  h('a', { class: 'group-item' + (isOpened(i.id) ? ' opened' : ''), href: i.url, target: '_blank', rel: 'noopener', dataset: { openId: i.id } },
+    avatar(i.source.avatar, i.source.name, { square: true }),
+    h('div', {},
+      h('div', { class: 'gi-src' }, `${i.source.name} · ${relativeTime(i.publishedAt)}`, paywallLabel(i) ? lockBadge(paywallLabel(i)) : null),
+      h('div', { text: i.title }),
+    ),
+  )));
+
 function groupCard(entry, votes) {
   const items = entry.items;
   const lead = groupLead(items);
@@ -429,14 +439,7 @@ function groupCard(entry, votes) {
     lead.image ? h('div', { class: 'media', style: 'aspect-ratio:1.91' }, image(lead.image, lead.title, { url: lead.url })) : null,
     badgeRow(entry),
     h('div', { class: 'group-names', text: outletNames(items) }),
-    h('div', { class: 'group-list' }, items.map((i) =>
-      h('a', { class: 'group-item' + (isOpened(i.id) ? ' opened' : ''), href: i.url, target: '_blank', rel: 'noopener', dataset: { openId: i.id } },
-        avatar(i.source.avatar, i.source.name, { square: true }),
-        h('div', {},
-          h('div', { class: 'gi-src' }, `${i.source.name} · ${relativeTime(i.publishedAt)}`, paywallLabel(i) ? lockBadge(paywallLabel(i)) : null),
-          h('div', { text: i.title }),
-        ),
-      ))),
+    groupList(items),
     h('div', { class: 'group-foot' },
       h('button', { class: 'group-toggle', type: 'button', 'aria-expanded': 'false', dataset: { count: items.length }, text: `Voir les ${items.length} articles`, onclick: (e) => {
         e.stopPropagation();

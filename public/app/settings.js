@@ -7,7 +7,8 @@ import {
   FEEDBACK_ENDPOINT, FEEDBACK_KINDS, FEEDBACK_MAX, feedbackPayload, deviceLabel,
 } from '../settings.js';
 import { $, h, svg, ICONS, toast, playEnter } from './dom.js';
-import { state, store, freezeStore, isFeed, FEED_KEYS, saveSettings, savePrefs, setHidePaid } from './store.js';
+import { state, store, freezeStore, isFeed, FEED_KEYS, saveSettings, savePrefs, setHidePaid, setMutedWords } from './store.js';
+import { DURATIONS, addMuted, removeMuted, mutedNote } from '../muted.js';
 import { stopAllInline } from './cards.js';
 import { deactivateReel } from './reels.js';
 import { switchView } from './tabs.js';
@@ -58,7 +59,7 @@ function show(page) {
   document.body.classList.remove('videos-mode');
   document.body.classList.add('profile-mode'); // hides the top bar; the page has its own
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-settings'));
-  $('#settings-root').replaceChildren(...(page === 'feedback' ? renderFeedback() : renderMain()));
+  $('#settings-root').replaceChildren(...(PAGES[page] || renderMain)());
 }
 
 export function openSettings() {
@@ -73,10 +74,12 @@ export function openSettings() {
   playEnter($('#view-settings'));
 }
 
-function openFeedback() {
-  nav.pages.push('feedback');
-  history.pushState({ settings: 'feedback' }, '');
-  show('feedback');
+const PAGES = { feedback: () => renderFeedback(), muted: () => renderMuted() };
+
+function openPage(page) {
+  nav.pages.push(page);
+  history.pushState({ settings: page }, '');
+  show(page);
   window.scrollTo({ top: 0 });
   playEnter($('#view-settings'));
 }
@@ -229,7 +232,7 @@ function importData(file) {
 
 function confirmReset() {
   openInfoSheet('Tout effacer ?',
-    h('p', { class: 'info-lead', text: 'Tes abonnements, tes signets, tes votes, ton tri, les posts masqués et ces réglages seront effacés de ce téléphone. Pense à exporter une sauvegarde avant si tu veux les garder.' }),
+    h('p', { class: 'info-lead', text: 'Tes abonnements, tes signets, tes votes, ton tri, les posts et mots masqués et ces réglages seront effacés de ce téléphone. Pense à exporter une sauvegarde avant si tu veux les garder.' }),
     h('button', { class: 'info-action danger', type: 'button', text: 'Tout effacer', onclick: () => { closeInfoSheet(); writeAndReload({}, true); } }));
 }
 
@@ -252,6 +255,7 @@ function renderMain() {
       section('Fil',
         toggle('Lire les vidéos automatiquement', 'Dans Actus et Tech, sans le son. Sinon, touche une vidéo pour la lancer.', s.autoplay, (on) => setSetting('autoplay', on)),
         toggle('Masquer les articles payants', 'Mediapart, Arrêt sur images… et ceux que le flux signale payants', state.hidePaid, (on) => { setHidePaid(on); feedsChanged(); }),
+        action('Mots masqués', state.mutedWords.length ? state.mutedWords.map((m) => m.w).slice(0, 4).join(', ') + (state.mutedWords.length > 4 ? '…' : '') : 'Ne plus voir les posts qui contiennent un mot', () => openPage('muted'), { chevron: true }),
         action('Remettre le tri à zéro', prefs || 'Rien d’ajusté pour l’instant avec « Plus de ça » ou « Moins de ça »', resetPrefs, { disabled: !prefs }),
         action('Réafficher les posts masqués', hidden ? plural(hidden, 'post masqué', 'posts masqués') : 'Aucun post masqué', showHidden, { disabled: !hidden }),
       ),
@@ -267,10 +271,58 @@ function renderMain() {
         action('Tout effacer', 'Remet l’app comme au premier jour', confirmReset, { danger: true }),
       ),
       section('Aide',
-        action('Envoyer un retour', 'Une idée, un bug, une source à ajouter…', openFeedback, { chevron: true }),
+        action('Envoyer un retour', 'Une idée, un bug, une source à ajouter…', () => openPage('feedback'), { chevron: true }),
         action('Installer l’app', 'Sur l’écran d’accueil, en plein écran', openInstallGuide),
       ),
     ),
+  ];
+}
+
+// ---------- Mots masqués ----------
+
+function renderMuted() {
+  let duration = 'always';
+  const word = h('input', { id: 'mute-word', class: 'fb-field', type: 'text', maxlength: '60', autocomplete: 'off', enterkeyhint: 'done', placeholder: 'Un mot ou un nom, par exemple Harry Potter' });
+  const status = h('p', { class: 'fb-status', role: 'status' });
+  const list = h('div', { class: 'set-group' });
+  const change = (next) => { setMutedWords(next); feedsChanged(); drawList(); };
+
+  function drawList() {
+    list.hidden = !state.mutedWords.length;
+    list.replaceChildren(...state.mutedWords.map((m) => h('div', { class: 'set-row' },
+      label(m.w, mutedNote(m)),
+      h('button', {
+        type: 'button', class: 'follow-btn following', text: 'Retirer', 'aria-label': `Retirer ${m.w}`,
+        onclick: () => {
+          const before = state.mutedWords;
+          change(removeMuted(before, m.w));
+          toast(`« ${m.w} » n’est plus masqué`, { action: { label: 'Annuler', run: () => change(before) } });
+        },
+      }))));
+  }
+
+  const form = h('form', { class: 'fb-form', novalidate: true },
+    h('label', { class: 'fb-label', for: 'mute-word', text: 'Mot à masquer' }),
+    word,
+    segmented('Pendant', Object.fromEntries(Object.entries(DURATIONS).map(([k, d]) => [k, d.label])), duration, (v) => { duration = v; }),
+    h('button', { type: 'submit', class: 'info-action', text: 'Masquer ce mot' }),
+    status);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const next = addMuted(state.mutedWords, word.value, duration);
+    if (!next) { status.textContent = 'Écris un mot d’au moins 2 lettres.'; word.focus(); return; }
+    status.textContent = '';
+    change(next);
+    toast(`« ${next[0].w} » est masqué`);
+    word.value = '';
+  });
+  drawList();
+  return [
+    bar('Mots masqués'),
+    h('div', { class: 'set-body' },
+      h('p', { class: 'set-intro', text: 'Les posts, articles et vidéos qui contiennent un de ces mots disparaissent de tes fils. Les accents et les majuscules ne comptent pas.' }),
+      form,
+      h('div', { class: 'set-section' }, list)),
   ];
 }
 

@@ -7,6 +7,7 @@ import { toggleBookmark } from './bookmarks.js';
 import { hasPaid, isPaid } from '../paywall.js';
 import { exactTime } from '../freshness.js';
 import { safeUrl } from '../url.js';
+import { truncate } from '../norm.js';
 import { $, toast } from './dom.js';
 import { state, isFollowed, isFeed, savePrefs, accountFromSource, isSavedItem, markOpened, setHidePaid } from './store.js';
 import { trapFocus } from './focus.js';
@@ -36,6 +37,9 @@ export function openSheet(entry) {
   const saved = isSavedItem(leadItem(entry).id);
   $('#sheet-save').querySelector('strong').textContent = saved ? 'Retirer des signets' : 'Ajouter aux signets';
   $('#sheet-save-sub').textContent = saved ? '' : isGroup ? 'L’article principal, pour le retrouver plus tard' : 'Pour le retrouver plus tard';
+
+  $('#sheet-share').hidden = !shareData(entry);
+  $('#sheet-share-sub').textContent = navigator.share ? (isGroup ? 'L’article principal' : '') : 'Copier le lien';
 
   $('#sheet-more-sub').textContent = [isGroup ? null : name, ...topics].filter(Boolean).join(' · ') || 'Ce type de contenu';
 
@@ -81,6 +85,15 @@ export function closeSheet() {
   release?.(); // after hiding: restoring focus on the opener must not be blocked by inert
 }
 
+/** What « Partager » sends: the original page (a group: its lead article). null without a link. */
+function shareData(entry) {
+  const item = leadItem(entry);
+  const url = safeUrl(item.url, location.href);
+  if (!url) return null;
+  const title = item.title || `${item.source?.name || ''} : ${truncate(String(item.text || '').replace(/\s+/g, ' '), 100)}`;
+  return { title, url };
+}
+
 /** Runs `fn(entry)` after closing the sheet. */
 const onEntry = (fn) => () => {
   const entry = sheetEntry;
@@ -97,6 +110,14 @@ export function initSheet() {
   });
 
   $('#sheet-save').addEventListener('click', onEntry(toggleBookmark));
+
+  $('#sheet-share').addEventListener('click', onEntry(async (entry) => {
+    const data = shareData(entry);
+    if (navigator.share) {
+      try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; /* refused: copy instead */ }
+    }
+    try { await navigator.clipboard.writeText(data.url); toast('Lien copié'); } catch { toast('Impossible de copier le lien'); }
+  }));
 
   $('#sheet-more').addEventListener('click', onEntry((entry) => {
     withUndo('C’est noté : plus de ça dans la suite du fil', () => applyMore(state.prefs, entry));

@@ -6,6 +6,7 @@ import { createSeenTracker, pruneOpened } from '../seen.js';
 import { addSaved, removeSaved, isSaved, sanitizeSaved } from '../saved.js';
 import { sanitizeSettings, SETTINGS_KEY } from '../settings.js';
 import { sanitizeVotes, VOTES_KEY } from '../votes.js';
+import { sanitizeMuted, mutedTest, MUTED_KEY } from '../muted.js';
 import { actions } from './actions.js';
 import { isChatter } from '../bskypost.js';
 
@@ -59,11 +60,15 @@ export const state = {
   muted: store.get('reelsMuted', false) === true, // sound on by default (only Vidéos; feed videos stay muted)
   // Paramètres: theme, text size, autoplay of the videos in the feeds (see ../settings.js).
   settings: sanitizeSettings(store.get(SETTINGS_KEY, null)),
+  // « Mots masqués » (see ../muted.js).
+  mutedWords: sanitizeMuted(store.get(MUTED_KEY, [])),
   // Signets (bookmarks, see bookmarks.js): full items, most recent first.
   saved: sanitizeSaved(store.get('saved', [])),
   // Articles opened in this browser (id → timestamp): their title is dimmed.
   opened: pruneOpened(store.get('opened', {})),
 };
+
+let isMutedItem = mutedTest(state.mutedWords);
 
 export const isSavedItem = (id) => isSaved(state.saved, id);
 /** Adds / removes a bookmark. Returns false when the browser refused to store it. */
@@ -118,7 +123,14 @@ export function isFollowed(source, { strict = false } = {}) {
   const suggested = source.suggested ?? state.accounts.get(source.id)?.suggested;
   return !suggested;
 }
-export const itemVisible = (item) => (item.tag || isFollowed(item.source)) && !isChatter(item);
+export const itemVisible = (item) => (item.tag || isFollowed(item.source)) && !isChatter(item) && !isMutedItem(item);
+
+/** « Mots masqués »: replaces the list; the feeds are filtered with it from their next render. */
+export function setMutedWords(list) {
+  state.mutedWords = list;
+  isMutedItem = mutedTest(list);
+  store.set(MUTED_KEY, list);
+}
 
 export const topicMinScore = () => state.data?.topics?.topicMinScore ?? 1;
 

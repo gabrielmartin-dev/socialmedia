@@ -362,6 +362,23 @@ div.avatar.square { background: var(--bg-elev); }
 .chip { flex: none; height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 14px; font-weight: 600; }
 .chip[aria-pressed="true"] { background: var(--text); color: var(--on-text); border-color: var(--text); }
 
+/* « L'essentiel du jour », above the Actus feed */
+.essentiel { margin: 12px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-elev); overflow: hidden; }
+.essentiel[hidden] { display: none; }
+.essentiel h2 { font-size: 19px; font-weight: 800; margin: 12px 14px 4px; }
+.essentiel ol { list-style: none; margin: 0; padding: 0; }
+.essentiel li + li { border-top: 1px solid var(--border); }
+.ess-story summary { display: flex; gap: 12px; align-items: center; padding: 11px 14px; cursor: pointer; list-style: none; }
+.ess-story summary::-webkit-details-marker { display: none; }
+.ess-n { flex: none; width: 16px; font-size: 17px; font-weight: 800; color: var(--accent); text-align: center; }
+.ess-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ess-main strong { font-size: calc(15px * var(--fs)); line-height: 1.3; font-weight: 600; }
+.ess-main small { color: var(--muted); font-size: 13px; }
+.ess-story .chevron { transition: transform .2s; }
+.ess-story[open] .chevron { transform: rotate(90deg); }
+.ess-story .group-list { display: block; margin: 0 14px 12px; background: var(--bg); }
+.ess-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+
 /* Articles already opened: dimmed title */
 .tweet.opened .title, .group-item.opened > div > div:last-child { color: var(--muted); }
 
@@ -817,6 +834,8 @@ body.no-scroll { overflow: hidden; }
 }
 .fb-field:focus { outline: none; border-color: var(--accent); }
 .fb-form .set-note { padding: 0; margin: 0 0 14px; background: none; }
+.fb-form .set-row.column { padding: 12px 0; border-top: 0; background: none; }
+.set-intro + .fb-form { margin: 16px 0 20px; }
 .fb-form .info-action:disabled { opacity: .45; cursor: default; }
 .fb-status { color: var(--warn); font-size: 14px; margin: 0 0 12px; }
 .fb-status:empty { display: none; }
