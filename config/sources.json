@@ -45,12 +45,6 @@
       "feed": "https://regards.fr/feed/"
     },
     {
-      "id": "reporterre",
-      "name": "Reporterre",
-      "site": "https://reporterre.net",
-      "feed": "https://reporterre.net/spip.php?page=backend"
-    },
-    {
       "id": "basta",
       "name": "Basta!",
       "site": "https://basta.media",
@@ -965,8 +959,7 @@
       },
       {
         "name": "Reporterre",
-        "handle": "reporterre.net",
-        "suggested": true
+        "handle": "reporterre.net"
       },
       {
         "name": "StreetPress", "sameAs": "streetpress",
